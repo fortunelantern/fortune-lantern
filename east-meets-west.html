@@ -33,7 +33,7 @@ function fromDate(){const v=document.getElementById('bd').value;if(!v)return;
 const d=new Date(v+'T12:00:00');document.getElementById('sel-e').value=zodiacFromDate(d).animal;
 document.getElementById('sel-w').value=westernFromDate(d);show();}
 const q=new URLSearchParams(location.search);
-if(q.get('e')&&animalInfo(q.get('e')))document.getElementById('sel-e').value=q.get('e');
+const qe=q.get('e')||q.get('a');if(qe&&animalInfo(qe))document.getElementById('sel-e').value=qe;
 if(q.get('w')&&westernInfo(q.get('w')))document.getElementById('sel-w').value=q.get('w');
-if(q.get('e')||q.get('w'))show();
+if(qe||q.get('w'))show();
 </script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization. Readings are original, AI-assisted cultural content — not from a temple oracle or a human fortune-teller.</p></footer></body></html>
