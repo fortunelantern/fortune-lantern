@@ -1,7 +1,34 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chinese Zodiac Calculator | Fortune Lantern</title><meta name="description" content="Find your Chinese zodiac animal sign and Five Element by birth date."><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="logo">🏮 Fortune Lantern</div><nav><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="fortune-sticks.html">Temple Fortune Sticks</a><a href="reports.html">Reports</a></nav></header>
-<main><h1>Find My Chinese Zodiac Sign & Element</h1><p>Enter your birth date. The zodiac year starts at Lunar New Year, so January and early-February birthdays may belong to the previous sign — this tool accounts for that.</p>
-<p><input type="date" id="bd"> <button class="btn" onclick="calc()">Find my sign</button></p><div class="card" id="out">Your result will appear here.</div>
-<script src="app.js"></script><script>function calc(){const v=document.getElementById('bd').value;if(!v)return;const r=zodiacFromDate(new Date(v+'T12:00:00'));
-document.getElementById('out').innerHTML='<h2>You are a '+r.element+' '+r.animal+'</h2><p>Zodiac year: '+r.year+'</p><p><a href="zodiac/'+r.animal.toLowerCase()+'.html">Read your 2027 fortune →</a></p><p><em>For entertainment and cultural interest only.</em></p>'}</script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization.</p></footer></body></html>
+<title>Chinese Zodiac Calculator — Find Your Sign & Element | Fortune Lantern</title><meta name="description" content="Free Chinese zodiac calculator: find your animal sign and Five Element by birth date, with lucky colors, best matches and your 2027 theme."><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="logo">🏮 Fortune Lantern</div><nav><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
+<main>
+<h1>Find My Chinese Zodiac Sign &amp; Element</h1>
+<p>Enter your birth date. The zodiac year starts at Lunar New Year (late January to mid-February), so January and early-February birthdays may belong to the previous sign — this calculator accounts for that, using Lunar New Year dates from 1924 to 2035.</p>
+<p><input type="date" id="bd"> <button class="btn" onclick="calc()">Find my sign</button></p>
+<div id="out"><div class="card">Your result will appear here. Your birth date stays in your browser — nothing is stored or sent.</div></div>
+<div class="card"><h2>How it works</h2>
+<p>Your <strong>animal sign</strong> comes from your zodiac year in the 12-year cycle (Rat, Ox, Tiger, Rabbit, Dragon, Snake, Horse, Goat, Monkey, Rooster, Dog, Pig). Your <strong>element</strong> — Wood, Fire, Earth, Metal or Water — cycles every 10 years, so a full animal-plus-element combination repeats only every 60 years.</p>
+<p>New to all this? Start with <a href="what-is-chinese-zodiac.html">What is the Chinese Zodiac?</a></p></div>
+<script src="app.js"></script>
+<script>
+let lastText='';
+function calc(){const v=document.getElementById('bd').value;if(!v)return;
+const d=new Date(v+'T12:00:00');const r=zodiacFromDate(d);const a=animalInfo(r.animal);const w=westernFromDate(d);const wi=westernInfo(w);
+lastText='🏮 I am a '+r.element+' '+r.animal+' ('+a.traits+'), and a '+w+' in Western astrology. Find yours at Fortune Lantern:';
+document.getElementById('out').innerHTML='<div class="sharecard"><p>Your Eastern sign</p><h2>'+a.emoji+' '+r.element+' '+r.animal+'</h2>'
++'<p>Zodiac year: '+r.year+' · Western sign: '+wi.emoji+' '+w+'</p>'
++'<p>'+a.traits.charAt(0).toUpperCase()+a.traits.slice(1)+'.</p>'
++'<p><span class="chip">🎨 Lucky colors: '+a.colors+'</span><span class="chip">🔢 Lucky numbers: '+a.numbers+'</span>'
++'<span class="chip">💞 Best matches: '+a.best.join(', ')+'</span></p>'
++'<p><strong>Your 2027 theme:</strong> '+a.y2027+'.</p>'
++'<p><button class="btn" onclick="shareResult(\'My Chinese Zodiac Sign\',lastText)">Share my sign</button></p></div>'
++'<div class="grid"><div class="card"><h3>🌏 Your East × West combo</h3><p>'+r.animal+' × '+w+' is one of 144 combinations.</p>'
++'<a class="btn" href="east-meets-west.html?e='+r.animal+'&w='+w+'">Read my combo</a></div>'
++'<div class="card"><h3>💞 Check compatibility</h3><p>See how '+r.animal+' pairs with someone else\'s sign.</p>'
++'<a class="btn" href="compatibility.html?a='+r.animal+'">Check a match</a></div>'
++'<div class="card"><h3>🔮 2027 fortune</h3><p>Your full Fire Goat year reading.</p>'
++'<a class="btn" href="zodiac/'+r.animal.toLowerCase()+'.html">Read 2027 '+r.animal+'</a></div>'
++'<div class="card"><h3>📜 Personal report</h3><p>A longer reading made for your sign and element.</p>'
++'<a class="btn" href="reports.html">See reports</a></div></div>'
++'<p><em>For entertainment and cultural interest only.</em></p>';}
+</script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization. Readings are original, AI-assisted cultural content — not from a temple oracle or a human fortune-teller.</p></footer></body></html>
