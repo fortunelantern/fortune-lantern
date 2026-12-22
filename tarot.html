@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Three-Card Tarot Reading — Past, Present, Future | Fortune Lantern</title><meta name="description" content="Draw three tarot cards free from a full 78-card deck. Plain-English upright and reversed meanings, an optional Chinese zodiac cross-reading, and a shareable result.">
+<link rel="stylesheet" href="style.css">
+<style>
+.tarot-spread{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:18px 0}
+.tarot-slot{text-align:center}
+.tarot-slot h3{color:#7a1f1f;margin:.2em 0 .5em}
+.tcard{perspective:900px;height:300px;cursor:pointer}
+.tcard-inner{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.tcard.flipped .tcard-inner{transform:rotateY(180deg)}
+.tface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;border:2px solid #d9a441;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-shadow:0 4px 16px #0002}
+.tback{background:repeating-linear-gradient(45deg,#7a1f1f 0 14px,#5f1717 14px 28px);color:#ffe9b8}
+.tback .lantern{font-size:64px}.tback small{letter-spacing:2px}
+.tfront{background:linear-gradient(165deg,#fffdf6,#fdf0d2);transform:rotateY(180deg);color:#2b2118}
+.tfront.major{background:linear-gradient(165deg,#3a2140,#7a1f1f);color:#ffe9b8}
+.tfront.wands{background:linear-gradient(165deg,#fff4e0,#f6c177)}
+.tfront.cups{background:linear-gradient(165deg,#eaf4ff,#a8c8ec)}
+.tfront.swords{background:linear-gradient(165deg,#f2f2f7,#b9b9cc)}
+.tfront.pentacles{background:linear-gradient(165deg,#eef7e6,#a9c98b)}
+.tfront .symbol{font-size:72px;line-height:1.1}
+.tfront .cname{font-size:21px;font-weight:bold;margin-top:8px}
+.tfront .ckey{font-size:14px;opacity:.85}
+.tfront.reversed .symbol{transform:rotate(180deg)}
+.revtag{display:inline-block;background:#7a1f1f;color:#ffe9b8;border-radius:999px;padding:2px 10px;font-size:13px;margin-top:6px}
+.deck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0}
+.deck-item{border:1px solid #e8d5ae;border-radius:12px;padding:12px;background:#fff;font-size:15px}
+.deck-item strong{color:#7a1f1f}
+.question-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.question-row input[type=text]{flex:1;min-width:220px}
+</style></head><body>
+<header><div class="logo">🏮 Fortune Lantern</div><nav><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="tarot.html">Tarot</a><a href="cultivation.html">Cultivation Game</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
+<main id="tarot-root">
+<section class="hero"><h1>🃏 Three-Card Tarot: Past · Present · Future</h1>
+<p>Hold a question in mind and draw three cards from a full 78-card deck. Every meaning here is written in plain, original English — and if you add your birth date, we will cross the spread with your Chinese zodiac sign and element.</p>
+<p><span class="chip">78 cards</span><span class="chip">Upright &amp; reversed</span><span class="chip">East × West cross-reading</span></p></section>
+
+<div class="card"><h2>🔮 Ask, then draw</h2>
+<p>One clear question works best — “What should I understand about…?” beats a yes/no. Your question and birth date stay in your browser; nothing is sent anywhere.</p>
+<div class="question-row">
+<input type="text" id="t-question" maxlength="140" placeholder="Your question (optional)">
+<select id="t-topic" aria-label="Topic">
+<option value="general">General</option><option value="love">Love</option>
+<option value="work">Work</option><option value="money">Money</option>
+<option value="decision">A decision</option></select>
+<input type="date" id="t-bd" aria-label="Birth date (optional, for zodiac cross-reading)">
+<button class="btn" id="t-draw" onclick="drawSpread()">Shuffle &amp; draw 3 cards</button>
+</div>
+<p><small>Birth date is optional — it only adds your Chinese sign to the reading.</small></p>
+<div id="t-spread" class="tarot-spread" aria-live="polite"></div>
+<div id="t-reading"></div>
+</div>
+
+<div class="card"><h2>📜 Want the full reading?</h2>
+<p>The free draw gives you the headline. A <strong>Tarot + Chinese Zodiac Report</strong> reads every card in position, crosses it with your animal sign and element, and adds timing notes and next steps:</p>
+<ul>
+<li><strong>US$12</strong> — focused three-card report for one question or theme (about 8–10 pages)</li>
+<li><strong>US$19</strong> — deep report with a larger spread, your 2027 Fire Goat themes and month-by-month highlights (about 14–18 pages)</li>
+</ul>
+<p><a class="btn" href="reports.html#tarot-report">See tarot report options</a>
+<a class="btn secondary" href="fortune-sticks.html">Or draw a temple fortune stick</a></p>
+<p><small>Checkout is not live yet — no payment is being taken today.</small></p></div>
+
+<div class="card"><h2>📖 How this reading works</h2>
+<p><strong>Past</strong> shows the root of the situation, <strong>Present</strong> the energy you are standing in, and <strong>Future</strong> where the current path leads if nothing changes — a direction, not a fixed fate. A <strong>reversed</strong> card (about one draw in four) suggests the card's energy is blocked, delayed, turned inward, or asking for a second look.</p>
+<p><strong>Major Arcana</strong> cards (The Fool through The World) mark big life themes; the four suits handle everyday life — <strong>Wands</strong> for drive and work, <strong>Cups</strong> for feelings and relationships, <strong>Swords</strong> for mind and conflict, and <strong>Pentacles</strong> for money, home and health routines.</p>
+<details><summary>Browse all 78 card meanings</summary>
+<div id="t-deck" class="deck-grid"></div></details>
+<details><summary>Is tarot the same as Chinese fortune sticks?</summary>
+<p>They come from different traditions. Tarot developed in Europe and reads a story across several cards; temple fortune sticks (Kau Cim) draw one numbered omen for one question. Fortune Lantern offers both — many readers enjoy asking the same question both ways and comparing. <a href="fortune-sticks.html">Try the fortune sticks</a>.</p></details>
+<details><summary>Can the cards decide for me?</summary>
+<p>No — and they should not. Treat a reading as a mirror for reflection and entertainment, not medical, financial, legal or professional advice, and never as a guaranteed outcome.</p></details>
+</div>
+<script src="app.js"></script>
+<script>
+/* Fortune Lantern tarot — all 78 meanings are original plain-English text
+   written for this site (traditional card names/symbols only). */
+const MAJORS=[
+["The Fool","🕊️","beginnings, trust, a leap","A fresh start is calling. You do not need the whole map — curiosity and one honest first step matter more than perfect preparation.","Hesitation, recklessness, or leaping without looking. Check what you are ignoring before you jump.","Take the first small step today, but glance at the cliff edge first."],
+["The Magician","🪄","skill, resources, making it real","You already hold the tools this situation needs. Focus your attention, use what is on the table, and turn an idea into something visible.","Scattered energy, unused talent, or someone talking a bigger game than they play. Verify before you trust.","List your actual resources, then use the strongest one this week."],
+["The High Priestess","🌙","intuition, patience, hidden knowledge","Not everything is meant to be forced into the open yet. Listen inward, watch quietly, and let the answer surface in its own time.","Secrets, mixed signals, or ignoring your gut. Something important is still below the surface.","Sit with the question overnight before deciding."],
+["The Empress","🌸","care, abundance, creativity","Growth comes through nurture — of a project, a relationship, or yourself. Comfort, beauty and steady care are productive right now.","Overgiving, smothering, or neglecting your own needs while tending everyone else.","Feed the thing you want to grow, starting with yourself."],
+["The Emperor","👑","structure, authority, stability","Order is your friend: clear rules, a plan, and firm boundaries turn chaos into something you can build on.","Rigidity, control struggles, or a rule that no longer serves its purpose. Loosen what has become a cage.","Write the plan down and give it edges — dates, limits, owners."],
+["The Hierophant","🕯️","tradition, guidance, belonging","A teacher, tradition, or established path has something useful for you. Learning the classic way first can save years of wandering.","Blind obedience, outdated rules, or a group that asks you to shrink. Question what you inherited.","Ask someone experienced — then decide for yourself."],
+["The Lovers","💞","choice, union, values","A meaningful bond or a values-based choice is in focus. Choose what aligns with who you actually are, not who you perform.","Misalignment, temptation, or a choice made to please others. The mismatch will keep resurfacing.","Name your non-negotiables before you say yes."],
+["The Chariot","🐎","drive, direction, victory through focus","Momentum is available if you pick one direction and hold the reins. Opposing pulls can be harnessed, but only by a clear destination.","Scattered effort, forcing the pace, or winning the battle and losing the point. Regain direction before speed.","Choose one lane for the next two weeks and commit."],
+["Strength","🦁","gentle courage, patience, self-mastery","Soft persistence beats force here. Calm confidence — with yourself or someone difficult — dissolves what pressure would harden.","Self-doubt, suppressed anger, or white-knuckling through. Rest is part of strength, not its opposite.","Be patient with the hardest person in this story, even if it is you."],
+["The Hermit","🏮","solitude, inner light, reflection","Step back from the noise. A period of quiet study or honest solitude will show you what crowds and opinions cannot.","Isolation that has stopped being restorative, or avoiding an answer you already know.","Schedule real alone time — then return and share what you found."],
+["Wheel of Fortune","🎡","cycles, turning points, luck in motion","The wheel is turning: a phase is ending and another beginning. Stay flexible and ride the change rather than clinging to the last season.","A run of bad timing, resistance to change, or waiting for luck instead of moving. The wheel turns anyway.","Ask what this season is for, not why the last one ended."],
+["Justice","⚖️","fairness, truth, consequences","Facts, fairness and accountability decide this one. Be honest, document things, and expect outcomes to match actions.","Imbalance, bias, or a consequence being dodged. Something needs to be made right.","Put the agreement in writing and keep your side clean."],
+["The Hanged Man","🙃","pause, surrender, new perspective","A deliberate pause changes everything. Letting go of control — or viewing the problem upside down — reveals the move that force could not.","Stalling, martyrdom, or sacrifice without purpose. A pause should teach, not just delay.","Stop pushing for a set period and watch what rearranges."],
+["Death","🦋","endings, release, transformation","Something is complete and needs a clean ending so the next chapter can begin. This is transformation, rarely literal death.","Clinging to what is over, fear of change, or an ending dragged out until it hurts more.","Close one door properly — return, delete, say the goodbye."],
+["Temperance","🌊","balance, moderation, blending","The middle path works: blend, pace yourself, and let different parts of life mix in the right proportions. Healing is gradual here.","Excess, impatience, or ingredients that refuse to mix. Recalibrate before adding more.","Adjust one dial at a time and give it a week."],
+["The Devil","⛓️","attachment, temptation, shadow habits","Notice what has a hook in you — a habit, a debt, a dynamic you keep choosing. Naming the chain is the first link broken.","Breaking free, facing the shadow, or the last grip of an old pattern. Keep going; it is loosening.","Identify the one attachment costing you most and loosen it."],
+["The Tower","⚡","sudden change, truth breaking through","A structure built on shaky ground is coming down — abruptly, but honestly. What falls was hiding the truth; what remains is real.","A delayed shake-up, fear of change, or rebuilding the same weak structure. Learn the lesson the first time.","Salvage what is true and start the rebuild smaller and stronger."],
+["The Star","⭐","hope, healing, quiet renewal","After difficulty, calm returns. This is gentle, genuine hope — recovery, inspiration, and trusting the longer arc again.","Discouragement, dimmed faith, or healing that needs more time and support than you are giving it.","Do one small thing that reconnects you with why you started."],
+["The Moon","🌕","dreams, uncertainty, the subconscious","Things are not fully visible yet. Dreams, moods and half-signals carry information — move slowly and do not sign anything in the fog.","Confusion lifting, a secret surfacing, or anxiety exaggerating the shadows. Wait for daylight.","Write the dream or worry down; check facts in the morning."],
+["The Sun","☀️","joy, clarity, vitality","Warmth, success and simple clarity. This is a yes-flavored card: be visible, enjoy it, and let things be easy for once.","Temporary clouds, forced positivity, or joy postponed by overthinking. The sun is still there.","Share the good news and take the photo — mark the win."],
+["Judgement","🎺","awakening, calling, honest review","A deeper calling is asking for an honest life review. Forgive, release old versions of yourself, and answer what is actually yours to do.","Self-doubt drowning out the call, or judging yourself by an outdated story. The review is not a verdict.","Write what you would do if you trusted your own assessment."],
+["The World","🌍","completion, integration, arrival","A cycle completes with everything integrated — the lesson learned, the circle closed. Celebrate, then choose the next horizon from fullness, not lack.","Loose ends, a finish line avoided, or completion that needs one last honest step.","Finish the last 5% and formally close the chapter."]];
+const SUITS={
+ Wands:{icon:"🔥",cls:"wands",domain:"drive, work and ambition",gift:"energy and initiative",shadow:"impatience or burnout"},
+ Cups:{icon:"💧",cls:"cups",domain:"feelings, love and intuition",gift:"emotional honesty",shadow:"moodiness or avoidance"},
+ Swords:{icon:"🌬️",cls:"swords",domain:"mind, truth and conflict",gift:"clarity and honest words",shadow:"overthinking or sharp edges"},
+ Pentacles:{icon:"🌱",cls:"pentacles",domain:"money, home, body and craft",gift:"patience and practical care",shadow:"scarcity thinking or stagnation"}};
+const RANKS=[
+["Ace","a seed of new potential","A fresh opening appears","a delayed or missed opening","Plant the seed now; small and real beats grand and imagined."],
+["Two","a choice or balance point","Weighing options brings clarity","indecision or a wobbling balance","Decide what matters most, then let the rest arrange around it."],
+["Three","early growth and collaboration","First results show the plan can work","delays, scattered effort, or a team out of sync","Share the plan and let others add what you cannot."],
+["Four","stability and a pause to consolidate","A stable base lets you breathe","restlessness inside a safe structure","Rest on what you built — then check it is not a cage."],
+["Five","friction, loss, or a hard lesson","Conflict or setback teaches what comfort could not","recovery beginning, or conflict finally cooling","Name the loss honestly; do not argue with the lesson."],
+["Six","movement toward harmony or recognition","Things improve; help and recognition flow","old patterns pulling you backward","Accept help gracefully and pass some on."],
+["Seven","assessment, defense, or a test of patience","Stand your ground and evaluate before acting","overwhelm, or defending what no longer matters","Pick your hill — not every challenge deserves your energy."],
+["Eight","momentum, practice, or rapid change","Focused repetition creates real movement","delays, miscommunication, or spinning wheels","Do the reps; momentum loves a schedule."],
+["Nine","near-completion, resilience, or a wish close to form","You are closer than it feels; resilience pays","exhaustion, worry, or guarding old wounds","Protect your energy for the final stretch."],
+["Ten","completion, legacy, or a full load","A cycle completes — harvest or hand over","a burden carried too long, or an ending resisted","Finish, delegate, or set the load down deliberately."],
+["Page","curiosity, messages, and a beginner's mind","News or a new interest sparks learning","distraction, mixed messages, or immaturity","Stay curious and verify the message before acting."],
+["Knight","pursuit, movement, and bold action","Charge toward the goal with intent","haste, recklessness, or a stalled quest","Move boldly — but check the map once."],
+["Queen","mature care, intuition, and quiet mastery","Lead with warmth and self-knowledge","insecurity, overgiving, or neglected inner life","Tend your own garden first; then share the harvest."],
+["King","authority, mastery, and steady leadership","Experience and calm command carry the day","rigidity, misuse of power, or advice ignored","Decide like someone responsible for the outcome — you are."]];
+function buildDeck(){
+  const deck=MAJORS.map((m,i)=>({name:m[0],symbol:m[1],keywords:m[2],upright:m[3],reversed:m[4],advice:m[5],arcana:"Major Arcana",cls:"major"}));
+  Object.keys(SUITS).forEach(suit=>{
+    const s=SUITS[suit];
+    RANKS.forEach(r=>{
+      deck.push({name:r[0]+" of "+suit,symbol:s.icon,cls:s.cls,arcana:suit,
+        keywords:r[1]+" · "+s.domain,
+        upright:r[2]+" in the realm of "+s.domain+". The gift here is "+s.gift+": meet this moment with it and the situation moves in your favor.",
+        reversed:"The energy of "+r[1]+" is blocked or turned inward — "+r[3]+", colored by "+s.shadow+". Slow down and clear the blockage before pushing.",
+        advice:r[4]});
+    });
+  });
+  return deck;
+}
+const DECK=buildDeck();
+const POSITIONS=[
+ {title:"🌑 Past",lens:"the root of the situation"},
+ {title:"🌗 Present",lens:"the energy you are standing in now"},
+ {title:"🌕 Future",lens:"where the current path leads if nothing changes"}];
+const TOPIC_LENS={general:"your situation overall",love:"your heart and relationships",work:"your work and direction",money:"money and security",decision:"the choice in front of you"};
+let lastSpread=null;
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function drawSpread(){
+  const picked=shuffle(DECK).slice(0,3).map(card=>({card,reversed:Math.random()<0.25}));
+  lastSpread=picked;
+  const spreadEl=document.getElementById('t-spread');
+  spreadEl.innerHTML=picked.map((p,i)=>
+    '<div class="tarot-slot"><h3>'+POSITIONS[i].title+'</h3>'
+    +'<div class="tcard" id="tcard-'+i+'" onclick="this.classList.add(\'flipped\')" role="button" tabindex="0" aria-label="Reveal '+POSITIONS[i].title+' card">'
+    +'<div class="tcard-inner"><div class="tface tback"><div class="lantern">🏮</div><small>FORTUNE LANTERN</small><p>Tap to reveal</p></div>'
+    +'<div class="tface tfront '+p.card.cls+(p.reversed?' reversed':'')+'"><div class="symbol">'+p.card.symbol+'</div>'
+    +'<div class="cname">'+esc(p.card.name)+'</div><div class="ckey">'+esc(p.card.keywords)+'</div>'
+    +(p.reversed?'<span class="revtag">Reversed</span>':'')+'</div></div></div></div>').join('');
+  picked.forEach((p,i)=>{setTimeout(()=>{const el=document.getElementById('tcard-'+i);if(el)el.classList.add('flipped')},450*(i+1))});
+  renderReading(picked);
+  document.getElementById('t-draw').textContent='Shuffle & draw again';
+}
+function renderReading(picked){
+  const q=document.getElementById('t-question').value.trim();
+  const topic=document.getElementById('t-topic').value;
+  const bd=document.getElementById('t-bd').value;
+  let html='<div class="card"><h2>🔮 Your reading</h2>';
+  if(q) html+='<p><em>“'+esc(q)+'”</em> — read through the lens of '+TOPIC_LENS[topic]+'.</p>';
+  picked.forEach((p,i)=>{
+    html+='<h3>'+POSITIONS[i].title+': '+p.card.symbol+' '+esc(p.card.name)+(p.reversed?' (reversed)':'')+'</h3>'
+      +'<p><small>'+POSITIONS[i].lens+' · '+esc(p.card.arcana)+'</small></p>'
+      +'<p>'+esc(p.reversed?p.card.reversed:p.card.upright)+'</p>'
+      +'<p><strong>Guidance:</strong> '+esc(p.card.advice)+'</p>';
+  });
+  const majors=picked.filter(p=>p.card.arcana==='Major Arcana').length;
+  const rev=picked.filter(p=>p.reversed).length;
+  const suitCount={};picked.forEach(p=>{if(SUITS[p.card.arcana])suitCount[p.card.arcana]=(suitCount[p.card.arcana]||0)+1});
+  const topSuit=Object.keys(suitCount).sort((a,b)=>suitCount[b]-suitCount[a])[0];
+  html+='<h3>🧭 The pattern</h3><p>';
+  if(majors>=2) html+='With '+majors+' Major Arcana cards, this is a big-theme moment, not background noise — treat the choice in front of you as one that echoes. ';
+  else if(majors===1) html+='One Major Arcana card anchors the spread: a larger life theme is moving underneath the everyday details. ';
+  else html+='No Major Arcana — this is everyday-life territory, which is good news: small practical moves genuinely change the outcome. ';
+  if(topSuit&&suitCount[topSuit]>=2) html+='The suit of '+topSuit+' dominates, so '+SUITS[topSuit].domain+' is where the real action is. ';
+  if(rev>=2) html+='With '+rev+' reversed cards, expect delays and inner work first; pushing harder is rarely the answer this week. ';
+  else if(rev===1) html+='One reversed card marks the spot that needs a second look before you commit. ';
+  else html+='All three cards upright: the energy is flowing in the open — act while it is clear. ';
+  html+='</p>';
+  if(bd){
+    const d=new Date(bd+'T12:00:00');const z=zodiacFromDate(d);const a=animalInfo(z.animal);const w=westernFromDate(d);
+    html+='<h3>'+a.emoji+' East × West cross-reading</h3><p>You are a <strong>'+z.element+' '+z.animal+'</strong> ('+w+' in the Western zodiac) — traditionally '+a.traits+'. Read against this spread, your '+z.element+' element suggests approaching '+TOPIC_LENS[topic]+' with your sign\'s natural strengths, while the cards show where that style helps and where it needs balancing. A full report crosses every card with your sign, element and 2027 Fire Goat themes.</p>';
+  }
+  html+='<p><button class="btn" onclick="shareSpread()">Share my reading</button> '
+      +'<a class="btn secondary" href="reports.html#tarot-report">Get the full report (US$12 / US$19)</a></p>'
+      +'<p><small>For entertainment and reflection only — not a guaranteed outcome or professional advice.</small></p></div>';
+  document.getElementById('t-reading').innerHTML=html;
+}
+function shareSpread(){
+  if(!lastSpread)return;
+  const text='🃏 My Fortune Lantern tarot draw — Past: '+lastSpread[0].card.name
+    +(lastSpread[0].reversed?' (reversed)':'')+' · Present: '+lastSpread[1].card.name
+    +(lastSpread[1].reversed?' (reversed)':'')+' · Future: '+lastSpread[2].card.name
+    +(lastSpread[2].reversed?' (reversed)':'')+'. Draw yours free:';
+  shareResult('My three-card tarot reading',text);
+}
+if(typeof document!=='undefined'&&document.getElementById('tarot-root')){
+  document.getElementById('t-deck').innerHTML=DECK.map(c=>
+    '<div class="deck-item"><strong>'+c.symbol+' '+esc(c.name)+'</strong><br><small>'+esc(c.keywords)+'</small>'
+    +'<br>'+esc(c.upright)+'<br><em>Reversed:</em> '+esc(c.reversed)+'</div>').join('');
+}
+</script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization. Readings are original, AI-assisted cultural content — not from a temple oracle or a human fortune-teller.</p></footer></body></html>

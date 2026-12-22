@@ -19,7 +19,7 @@
 table.board td.me{background:#fdf0d2;font-weight:bold}
 .stat-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 </style></head><body>
-<header><div class="logo">🏮 Fortune Lantern</div><nav><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="cultivation.html">Cultivation Game</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
+<header><div class="logo">🏮 Fortune Lantern</div><nav><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="tarot.html">Tarot</a><a href="cultivation.html">Cultivation Game</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
 <main id="cult-root">
 <section class="hero"><h1>⚔️ Cultivation: Path of the Spirit Root</h1>
 <p>In xianxia stories, cultivators train for centuries to ascend from the mortal world to the immortal realm. Here, your birth date reveals your Chinese zodiac animal and your Five-Element <strong>spirit root</strong> (靈根) — then you cultivate a little every day, draw fortune sticks for insight, collect artifacts, and face heavenly tribulations at every breakthrough.</p>
@@ -67,7 +67,7 @@ table.board td.me{background:#fdf0d2;font-weight:bold}
 <div class="artifact-grid" id="artifact-grid"></div></div>
 
 <div class="card"><h2>🏆 Leaderboard 排行榜</h2>
-<p id="board-note">Preview leaderboard with sample cultivators — online ranking opens soon. Your row is highlighted; ranking is by realm first, then cultivation XP.</p>
+<p id="board-note">Live leaderboard — ranked by realm first, then cultivation XP. Your public Daoist name, realm and XP are submitted when you cultivate; your birth date is never sent.</p>
 <table class="board"><thead><tr><th>#</th><th>Cultivator</th><th>Realm</th><th>XP</th></tr></thead><tbody id="board-body"></tbody></table></div>
 </div>
 
@@ -79,32 +79,16 @@ table.board td.me{background:#fdf0d2;font-weight:bold}
 <script src="app.js"></script>
 <script>
 /* ================= Fortune Lantern Cultivation =================
-   Leaderboard backend (Supabase) — NOT connected yet.
-   To go live, the site owner provides:
-     1. Supabase project URL   -> SUPABASE_CONFIG.url
-     2. Supabase anon public key -> SUPABASE_CONFIG.anonKey
-        (anon key is safe to ship in frontend ONLY with RLS enabled)
-   And creates this table + policies in the Supabase SQL editor:
-
-     create table public.cultivation_leaderboard (
-       id uuid primary key default gen_random_uuid(),
-       nickname text not null check (char_length(nickname) between 1 and 20),
-       realm_rank int not null check (realm_rank between 0 and 63),
-       realm_label text not null,
-       xp bigint not null check (xp >= 0 and xp <= 10000000),
-       updated_at timestamptz not null default now()
-     );
-     alter table public.cultivation_leaderboard enable row level security;
-     create policy "public read"  on public.cultivation_leaderboard
-       for select using (true);
-     create policy "public insert" on public.cultivation_leaderboard
-       for insert with check (true);
-     -- No update/delete policies: rows are append-only snapshots.
-     -- Anti-cheat note: xp cap above + realm_rank/xp consistency should
-     -- also be enforced server-side (trigger or Edge Function) before
-     -- trusting scores; client-submitted XP can be forged.
-   Until then the board shows sample cultivators + your local row. */
-const SUPABASE_CONFIG = { url: '', anonKey: '', table: 'cultivation_leaderboard' };
+   Live leaderboard backend: Supabase project fortune-lantern (Free, Singapore).
+   The anon key below is a public frontend key by design; protection comes
+   from Row Level Security: anon can SELECT the board and EXECUTE the
+   submit_cultivation_score RPC, but cannot insert/update/delete rows directly.
+   Each browser keeps a random player UUID in localStorage; that UUID is the
+   row key and is never selected back, so the board shows only nickname,
+   realm and XP. Birth dates stay local and are never submitted.
+   Setup SQL: ~/workspace/goals/fortune-lantern/hidden_files/supabase-leaderboard.sql
+   (also supplied to the site owner for the Supabase SQL Editor). */
+const SUPABASE_CONFIG = { url: 'https://jkfhslerxkizrfnqxohe.supabase.co', anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImprZmhzbGVyeGtpenJmbnF4b2hlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjI3NzgsImV4cCI6MjExMzUzODc3OH0.Dt-upi21DQ_lzdhF3WYiAYy_7yN1NgPKWAxsjyr2kX8', table: 'cultivation_leaderboard' };
 
 const SUBSTAGES = [
   {en:'Early', zh:'初期'}, {en:'Mid', zh:'中期'},
@@ -228,7 +212,7 @@ function freshState(birthISO, nickname){
   const d = new Date(birthISO+'T12:00:00');
   const z = zodiacFromDate(d);
   const grade = rootGradeFor(birthISO);
-  return {birthISO, nickname: nickname||'Wandering Cultivator',
+  return {birthISO, playerId:newPlayerId(), nickname: nickname||'Wandering Cultivator',
     animal:z.animal, element:z.element, gradeEn:grade.en,
     xp:0, passedGates:[], artifacts:[], streak:0, lastDay:'',
     daily:{date:'', meditate:false, stick:false, fortune:false, breaths:0},
@@ -328,30 +312,85 @@ function render(){
   }).join('');
   renderBoard();
 }
-function renderBoard(){
-  const me = {nickname:S.nickname, xp:S.xp, me:true};
-  const rows = sortBoard(SAMPLE_BOARD.concat([me]));
-  el('board-body').innerHTML = rows.map((row,i)=>
-    '<tr><td>'+(i+1)+'</td><td class="'+(row.me?'me':'')+'">'+esc(row.nickname)+(row.me?' (you)':'')
-    +'</td><td class="'+(row.me?'me':'')+'">'+realmLabel(row.xp)+'</td>'
-    +'<td class="'+(row.me?'me':'')+'">'+row.xp.toLocaleString()+'</td></tr>').join('');
-  maybeFetchOnlineBoard();
+function newPlayerId(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0, v=c==='x'?r:(r&0x3|0x8); return v.toString(16);
+  });
 }
-let boardFetched = false;
-function maybeFetchOnlineBoard(){
-  if(boardFetched || !SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return;
-  boardFetched = true;
+function ensurePlayerId(){
+  if(S && !S.playerId){ S.playerId=newPlayerId(); save(); }
+}
+let onlineRows=null, boardFetchAt=0, submitTimer=null, lastSubmitted='';
+function boardRowHtml(row,i){
+  const mine = S && row.nickname===S.nickname && Number(row.xp)===S.xp
+    && row.realm_label===realmLabel(S.xp,S.passedGates);
+  return '<tr><td>'+(i+1)+'</td><td class="'+(mine?'me':'')+'">'+esc(row.nickname)+(mine?' (you)':'')
+    +'</td><td class="'+(mine?'me':'')+'">'+esc(row.realm_label)+'</td>'
+    +'<td class="'+(mine?'me':'')+'">'+Number(row.xp).toLocaleString()+'</td></tr>';
+}
+function renderBoard(){
+  if(onlineRows && onlineRows.length){
+    let rows=onlineRows.slice();
+    const label=realmLabel(S.xp,S.passedGates);
+    if(!rows.some(r=>r.nickname===S.nickname && Number(r.xp)===S.xp && r.realm_label===label)){
+      rows.push({nickname:S.nickname,realm_label:label,xp:S.xp,
+                 realm_rank:realmAt(S.xp,S.passedGates).rank});
+      rows.sort((a,b)=>(Number(b.realm_rank||0)-Number(a.realm_rank||0))||(Number(b.xp)-Number(a.xp)));
+      rows=rows.slice(0,50);
+    }
+    el('board-body').innerHTML=rows.map(boardRowHtml).join('');
+  }else{
+    const me={nickname:S.nickname,xp:S.xp,me:true};
+    el('board-body').innerHTML=sortBoard(SAMPLE_BOARD.concat([me])).map((row,i)=>
+      boardRowHtml({nickname:row.nickname,xp:row.xp,realm_label:realmLabel(row.xp)},i)).join('');
+  }
+  submitScoreSoon();
+  maybeFetchOnlineBoard(false);
+}
+function submitScoreSoon(){
+  if(!S || !SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return;
+  ensurePlayerId();
+  const r=realmAt(S.xp,S.passedGates);
+  const payload={p_player_id:S.playerId,p_nickname:String(S.nickname||'Wandering Cultivator').slice(0,20),
+                 p_realm_rank:r.rank,p_xp:S.xp};
+  const sig=JSON.stringify(payload);
+  if(sig===lastSubmitted) return;
+  clearTimeout(submitTimer);
+  submitTimer=setTimeout(()=>{
+    fetch(SUPABASE_CONFIG.url+'/rest/v1/rpc/submit_cultivation_score',{
+      method:'POST',
+      headers:{apikey:SUPABASE_CONFIG.anonKey,
+               Authorization:'Bearer '+SUPABASE_CONFIG.anonKey,
+               'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    }).then(res=>{
+      if(!res.ok) throw new Error('submit failed');
+      lastSubmitted=sig;
+      maybeFetchOnlineBoard(true);
+    }).catch(()=>{
+      el('board-note').textContent='Live leaderboard is connecting — your progress is saved in this browser and will submit on your next visit. Ranking is by realm first, then XP.';
+    });
+  },700);
+}
+function maybeFetchOnlineBoard(force){
+  if(!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return;
+  const now=Date.now();
+  if(!force && now-boardFetchAt<15000) return;
+  boardFetchAt=now;
   fetch(SUPABASE_CONFIG.url+'/rest/v1/'+SUPABASE_CONFIG.table
-      +'?select=nickname,realm_label,xp&order=realm_rank.desc,xp.desc&limit=50',
+      +'?select=nickname,realm_rank,realm_label,xp&order=realm_rank.desc,xp.desc&limit=50',
     {headers:{apikey:SUPABASE_CONFIG.anonKey,
               Authorization:'Bearer '+SUPABASE_CONFIG.anonKey}})
-    .then(r=>r.json()).then(rows=>{
-      if(!Array.isArray(rows) || !rows.length) return;
-      el('board-note').textContent = 'Live leaderboard — ranked by realm, then cultivation XP.';
-      el('board-body').innerHTML = rows.map((row,i)=>
-        '<tr><td>'+(i+1)+'</td><td>'+esc(row.nickname)+'</td><td>'+esc(row.realm_label)
-        +'</td><td>'+Number(row.xp).toLocaleString()+'</td></tr>').join('');
-    }).catch(()=>{});
+    .then(r=>{if(!r.ok) throw new Error('board failed'); return r.json()})
+    .then(rows=>{
+      if(!Array.isArray(rows)) return;
+      onlineRows=rows;
+      el('board-note').textContent='Live leaderboard — ranked by realm first, then cultivation XP. Your birth date is never sent.';
+      if(S) renderBoard();
+    }).catch(()=>{
+      el('board-note').textContent='Live leaderboard is connecting — showing a preview board for now. Your progress is saved in this browser.';
+    });
 }
 function dailyAction(kind){
   if(!S || S.daily[kind]) return;
@@ -458,7 +497,7 @@ if(typeof document!=='undefined' && el('cult-root')){
   el('trib-zone').style.left='42%'; el('trib-zone').style.width='16%';
   const saved = load();
   if(saved && saved.birthISO){
-    S = saved; ensureDaily();
+    S = saved; ensurePlayerId(); ensureDaily();
     el('bd').value = S.birthISO; el('nickname').value = S.nickname;
     el('game').style.display='block'; render();
   }
