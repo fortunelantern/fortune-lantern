@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cultivation Game: Find Your Spirit Root | Fortune Lantern</title><meta name="description" content="A free xianxia cultivation game: your birth date reveals your Chinese zodiac spirit root. Cultivate daily, draw fortune sticks, survive tribulations, ascend from the mortal world to the immortal realm, and climb the leaderboard.">
+<link rel="stylesheet" href="style.css">
+<style>
+.realm-bar{height:18px;background:#f3e3bd;border:1px solid #d9bd7f;border-radius:999px;overflow:hidden}
+.realm-bar>div{height:100%;background:linear-gradient(90deg,#b8860b,#7a1f1f);transition:width .5s}
+.realm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.realm-cell{border:1px solid #e8d5ae;border-radius:12px;padding:10px 12px;background:#fff;font-size:15px}
+.realm-cell.current{border-color:#7a1f1f;background:#fdf0d2;box-shadow:0 2px 10px #0002;font-weight:bold}
+.realm-cell.done{opacity:.75;background:#f7ead0}
+.realm-cell.locked{opacity:.55}
+.artifact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.artifact{border:1px solid #e8d5ae;border-radius:12px;padding:12px;background:#fff;text-align:center}
+.artifact.locked{opacity:.45;filter:grayscale(1)}
+.artifact .icon{font-size:34px}
+.trib-track{position:relative;height:34px;background:linear-gradient(90deg,#5a2333,#2b1a2e);border-radius:10px;margin:14px 0;overflow:hidden}
+.trib-zone{position:absolute;top:0;bottom:0;background:#d9a441aa;border-left:2px solid #ffe9b8;border-right:2px solid #ffe9b8}
+.trib-marker{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 8px #fff}
+table.board td.me{background:#fdf0d2;font-weight:bold}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+</style></head><body>
+<header><div class="logo">🏮 Fortune Lantern</div><nav><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="cultivation.html">Cultivation Game</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
+<main id="cult-root">
+<section class="hero"><h1>⚔️ Cultivation: Path of the Spirit Root</h1>
+<p>In xianxia stories, cultivators train for centuries to ascend from the mortal world to the immortal realm. Here, your birth date reveals your Chinese zodiac animal and your Five-Element <strong>spirit root</strong> (靈根) — then you cultivate a little every day, draw fortune sticks for insight, collect artifacts, and face heavenly tribulations at every breakthrough.</p>
+<p><span class="chip">🌍 Mortal Realm 人間</span><span class="chip">☁️ Immortal Realm 仙界</span><span class="chip">🔒 Beyond Daluo — Coming Soon</span></p></section>
+
+<div class="card" id="start-card"><h2>🌱 Step 1: Awaken your spirit root</h2>
+<p>Enter your birth date. We account for Lunar New Year, so January and early-February birthdays land on the right sign. Your birthday stays in your browser — nothing is sent anywhere.</p>
+<p><input type="date" id="bd"> <input type="text" id="nickname" maxlength="20" placeholder="Daoist name (nickname)"> <button class="btn" onclick="awaken()">Awaken my spirit root</button></p>
+<div id="root-out"></div></div>
+
+<div id="game" style="display:none">
+<div class="card"><h2 id="player-title">🧘 Your cultivation</h2>
+<div id="realm-now" class="big"></div>
+<div class="realm-bar"><div id="realm-fill" style="width:0%"></div></div>
+<p id="realm-progress"></p>
+<div class="stat-row" id="stat-row"></div>
+<div id="share-out"></div>
+<p><button class="btn" onclick="shareCard()">Share my realm</button>
+<button class="btn secondary" onclick="resetGame()">Start over</button></p></div>
+
+<div class="card"><h2>☀️ Daily cultivation</h2>
+<p>Come back every day: meditate, draw a fortune stick for insight, and read your <a href="daily.html">daily fortune</a> — each grants cultivation XP once per day. A daily streak and a rarer spirit root multiply your gains.</p>
+<p><button class="btn" id="btn-meditate" onclick="dailyAction('meditate')">🧘 Meditate</button>
+<button class="btn" id="btn-stick" onclick="dailyAction('stick')">🎋 Draw fortune stick</button>
+<button class="btn" id="btn-fortune" onclick="dailyAction('fortune')">🔮 Claim daily fortune bonus</button></p>
+<div id="daily-out"></div>
+<h3>🌬️ Breathing practice</h3>
+<p>Small gains any time: press when the breath marker is in the golden zone. Up to 20 successful breaths a day.</p>
+<div class="trib-track"><div class="trib-zone" id="breath-zone"></div><div class="trib-marker" id="breath-marker"></div></div>
+<p><button class="btn secondary" onclick="breath()">Breathe</button> <span id="breath-out"></span></p></div>
+
+<div class="card" id="trib-card" style="display:none"><h2>⚡ Heavenly Tribulation 天劫</h2>
+<p id="trib-text"></p>
+<div class="trib-track"><div class="trib-zone" id="trib-zone"></div><div class="trib-marker" id="trib-marker"></div></div>
+<p><button class="btn" onclick="strike()">⚡ Face the lightning</button> <span id="trib-out"></span></p></div>
+
+<div class="card"><h2>🗺️ The path: mortal → immortal</h2>
+<p>Every major realm has four stages — Early 初期 · Mid 中期 · Late 後期 · Peak 巔峰. Reaching the peak of a realm calls down a tribulation; survive it to break through. Survive the final mortal tribulation to <strong>ascend 飛升</strong> into the Immortal Realm.</p>
+<h3>🌍 Mortal Realm 人間</h3><div class="realm-grid" id="mortal-grid"></div>
+<h3>☁️ Immortal Realm 仙界</h3><div class="realm-grid" id="immortal-grid"></div>
+<div class="realm-grid"><div class="realm-cell locked">🔒 <strong>Beyond Daluo 大羅之上</strong><br>Coming Soon · 未開放<br><small>The heavens above the heavens are still sealed.</small></div></div></div>
+
+<div class="card"><h2>🏺 Artifact collection 法寶</h2>
+<p>Artifacts drop from daily cultivation and breakthroughs. Each one you own permanently boosts your XP gains.</p>
+<div class="artifact-grid" id="artifact-grid"></div></div>
+
+<div class="card"><h2>🏆 Leaderboard 排行榜</h2>
+<p id="board-note">Preview leaderboard with sample cultivators — online ranking opens soon. Your row is highlighted; ranking is by realm first, then cultivation XP.</p>
+<table class="board"><thead><tr><th>#</th><th>Cultivator</th><th>Realm</th><th>XP</th></tr></thead><tbody id="board-body"></tbody></table></div>
+</div>
+
+<div class="card"><h2>📖 How it works</h2>
+<p><strong>Spirit root:</strong> your zodiac animal + birth-year element (Metal 金 · Wood 木 · Water 水 · Fire 火 · Earth 土), with a grade from Heavenly Root 天靈根 down to Five-Element Root 五行靈根. Rarer roots cultivate faster.</p>
+<p><strong>Realms:</strong> 9 mortal realms and 7 immortal realms, four stages each — 64 stages from Qi Refining to Daluo. Realms above Daluo are sealed for now (Coming Soon).</p>
+<p><strong>Progress</strong> is saved in your browser (localStorage). Clearing browser data resets your cultivation, so share your realm card to keep a record of your glory.</p>
+<p>Want the story behind your sign? <a href="what-is-chinese-zodiac.html">What is the Chinese Zodiac?</a> · <a href="reports.html">Personal reports</a></p></div>
+<script src="app.js"></script>
+<script>
+/* ================= Fortune Lantern Cultivation =================
+   Leaderboard backend (Supabase) — NOT connected yet.
+   To go live, the site owner provides:
+     1. Supabase project URL   -> SUPABASE_CONFIG.url
+     2. Supabase anon public key -> SUPABASE_CONFIG.anonKey
+        (anon key is safe to ship in frontend ONLY with RLS enabled)
+   And creates this table + policies in the Supabase SQL editor:
+
+     create table public.cultivation_leaderboard (
+       id uuid primary key default gen_random_uuid(),
+       nickname text not null check (char_length(nickname) between 1 and 20),
+       realm_rank int not null check (realm_rank between 0 and 63),
+       realm_label text not null,
+       xp bigint not null check (xp >= 0 and xp <= 10000000),
+       updated_at timestamptz not null default now()
+     );
+     alter table public.cultivation_leaderboard enable row level security;
+     create policy "public read"  on public.cultivation_leaderboard
+       for select using (true);
+     create policy "public insert" on public.cultivation_leaderboard
+       for insert with check (true);
+     -- No update/delete policies: rows are append-only snapshots.
+     -- Anti-cheat note: xp cap above + realm_rank/xp consistency should
+     -- also be enforced server-side (trigger or Edge Function) before
+     -- trusting scores; client-submitted XP can be forged.
+   Until then the board shows sample cultivators + your local row. */
+const SUPABASE_CONFIG = { url: '', anonKey: '', table: 'cultivation_leaderboard' };
+
+const SUBSTAGES = [
+  {en:'Early', zh:'初期'}, {en:'Mid', zh:'中期'},
+  {en:'Late', zh:'後期'}, {en:'Peak', zh:'巔峰'}
+];
+const REALMS = [
+  {en:'Qi Refining', zh:'練氣', world:'mortal', xp:0},
+  {en:'Foundation Establishment', zh:'築基', world:'mortal', xp:120},
+  {en:'Golden Core', zh:'金丹', world:'mortal', xp:400},
+  {en:'Nascent Soul', zh:'元嬰', world:'mortal', xp:1000},
+  {en:'Spirit Transformation', zh:'化神', world:'mortal', xp:2200},
+  {en:'Void Refinement', zh:'煉虛', world:'mortal', xp:4500},
+  {en:'Body Integration', zh:'合體', world:'mortal', xp:9000},
+  {en:'Great Ascension', zh:'大乘', world:'mortal', xp:18000},
+  {en:'Tribulation & Ascension', zh:'渡劫飛升', world:'mortal', xp:35000},
+  {en:'Earth Immortal', zh:'地仙', world:'immortal', xp:65000},
+  {en:'Heavenly Immortal', zh:'天仙', world:'immortal', xp:110000},
+  {en:'True Immortal', zh:'真仙', world:'immortal', xp:180000},
+  {en:'Mysterious Immortal', zh:'玄仙', world:'immortal', xp:300000},
+  {en:'Golden Immortal', zh:'金仙', world:'immortal', xp:500000},
+  {en:'Taiyi Immortal', zh:'太乙', world:'immortal', xp:850000},
+  {en:'Daluo Immortal', zh:'大羅', world:'immortal', xp:1400000}
+  /* Beyond Daluo 大羅之上: sealed / Coming Soon — intentionally not playable yet. */
+];
+const TOP_XP = 2400000;
+
+const ROOT_GRADES = [
+  {en:'Heavenly Root', zh:'天靈根', mult:2.0, note:'A once-in-a-generation single-element root. The heavens clearly have plans for you.'},
+  {en:'Superior Root', zh:'上品靈根', mult:1.6, note:'A bright, pure root — sect elders would fight over you.'},
+  {en:'Dual Root', zh:'雙靈根', mult:1.35, note:'Two elements in harmony: versatile and steady.'},
+  {en:'Triple Root', zh:'三靈根', mult:1.15, note:'Three elements share your meridians. Slower, but well-rounded.'},
+  {en:'Five-Element Root', zh:'五行靈根', mult:1.0, note:'All five elements at once — the hardest start, and in every legend, the most interesting ending.'}
+];
+const ELEMENT_INFO = {
+  Metal:{zh:'金', icon:'⚔️', desc:'sharp, decisive, drawn to sword paths and clear rules'},
+  Wood:{zh:'木', icon:'🌿', desc:'growing, kind, drawn to healing and longevity arts'},
+  Water:{zh:'水', icon:'🌊', desc:'flowing, perceptive, drawn to illusion and divination'},
+  Fire:{zh:'火', icon:'🔥', desc:'blazing, passionate, drawn to alchemy and flame arts'},
+  Earth:{zh:'土', icon:'⛰️', desc:'steady, enduring, drawn to body refinement and formations'}
+};
+const ARTIFACTS = [
+  {id:'lantern', icon:'🏮', en:'Fortune Lantern', zh:'福運燈', rarity:'Common', bonus:2},
+  {id:'jade', icon:'🟢', en:'Jade Slip', zh:'玉簡', rarity:'Common', bonus:2},
+  {id:'gourd', icon:'🍐', en:'Spirit Gourd', zh:'靈葫蘆', rarity:'Common', bonus:3},
+  {id:'brush', icon:'🖌️', en:'Talisman Brush', zh:'符筆', rarity:'Rare', bonus:4},
+  {id:'mirror', icon:'🪞', en:'Heart Mirror', zh:'照心鏡', rarity:'Rare', bonus:4},
+  {id:'sword', icon:'🗡️', en:'Flying Sword', zh:'飛劍', rarity:'Rare', bonus:5},
+  {id:'cauldron', icon:'⚗️', en:'Alchemy Cauldron', zh:'煉丹爐', rarity:'Epic', bonus:7},
+  {id:'pagoda', icon:'🗼', en:'Seven-Story Pagoda', zh:'七層寶塔', rarity:'Epic', bonus:7},
+  {id:'pearl', icon:'🔮', en:'Dragon Pearl', zh:'龍珠', rarity:'Epic', bonus:8},
+  {id:'seal', icon:'🧧', en:'Heavenly Seal', zh:'天印', rarity:'Legendary', bonus:10},
+  {id:'bell', icon:'🔔', en:'Chaos Bell', zh:'混沌鐘', rarity:'Legendary', bonus:12},
+  {id:'lotus', icon:'🪷', en:'Primordial Lotus', zh:'混沌青蓮', rarity:'Mythic', bonus:15}
+];
+const SAMPLE_BOARD = [
+  {nickname:'SwordSister_Yue', xp:1520000}, {nickname:'OldManRiver', xp:640000},
+  {nickname:'PeachBlossomDao', xp:215000}, {nickname:'SilentMountain', xp:98000},
+  {nickname:'LittleFoxCultivates', xp:42000}, {nickname:'NoSleepSect', xp:12500},
+  {nickname:'TeaAndThunder', xp:5300}, {nickname:'NewbieNing', xp:850},
+  {nickname:'BambooHat', xp:210}
+];
+const SAVE_KEY = 'fl_cultivation_v1';
+const BREATH_DAILY_CAP = 20;
+
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rootGradeFor(birthISO){
+  const r = hashStr('root:'+birthISO) % 100;
+  if(r < 3) return ROOT_GRADES[0];
+  if(r < 18) return ROOT_GRADES[1];
+  if(r < 45) return ROOT_GRADES[2];
+  if(r < 75) return ROOT_GRADES[3];
+  return ROOT_GRADES[4];
+}
+function stageThresholds(realmIdx){
+  const start = REALMS[realmIdx].xp;
+  const end = realmIdx+1 < REALMS.length ? REALMS[realmIdx+1].xp : TOP_XP;
+  return [0,1,2,3].map(i => Math.round(start + (end-start)*i/4));
+}
+function realmAt(xp, passedGates){
+  let realmIdx = 0;
+  for(let i=0;i<REALMS.length;i++) if(xp >= REALMS[i].xp) realmIdx = i;
+  let gateRealm = -1;
+  for(let i=1;i<REALMS.length;i++){
+    if(xp >= REALMS[i].xp && !passedGates.includes(i)){ gateRealm = i; break; }
+  }
+  if(gateRealm > 0) realmIdx = gateRealm - 1;
+  const th = stageThresholds(realmIdx);
+  let sub = 0;
+  for(let i=0;i<4;i++) if(xp >= th[i]) sub = i;
+  if(gateRealm > 0) sub = 3;
+  const nextXp = sub < 3 ? th[sub+1]
+    : (realmIdx+1 < REALMS.length ? REALMS[realmIdx+1].xp : TOP_XP);
+  const curXp = th[sub];
+  return {realmIdx, sub, rank: realmIdx*4+sub, gateRealm,
+          realm: REALMS[realmIdx], substage: SUBSTAGES[sub],
+          curXp, nextXp,
+          pct: Math.min(100, Math.max(0, (xp-curXp)/(nextXp-curXp)*100))};
+}
+function realmLabel(xp, passedGates){
+  const r = realmAt(xp, passedGates || REALMS.map((_,i)=>i));
+  return r.realm.en+' '+r.substage.en+' '+r.realm.zh+r.substage.zh;
+}
+function clampXp(xp, passedGates){
+  for(let i=1;i<REALMS.length;i++){
+    if(!passedGates.includes(i)) return Math.min(xp, REALMS[i].xp);
+  }
+  return Math.min(xp, TOP_XP);
+}
+function sortBoard(rows){
+  return rows.slice().sort((a,b) =>
+    (realmAt(b.xp, REALMS.map((_,i)=>i)).rank - realmAt(a.xp, REALMS.map((_,i)=>i)).rank)
+    || (b.xp - a.xp));
+}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function artifactBonusPct(ownedIds){
+  return ARTIFACTS.filter(a=>ownedIds.includes(a.id)).reduce((s,a)=>s+a.bonus,0);
+}
+
+let S = null;
+function freshState(birthISO, nickname){
+  const d = new Date(birthISO+'T12:00:00');
+  const z = zodiacFromDate(d);
+  const grade = rootGradeFor(birthISO);
+  return {birthISO, nickname: nickname||'Wandering Cultivator',
+    animal:z.animal, element:z.element, gradeEn:grade.en,
+    xp:0, passedGates:[], artifacts:[], streak:0, lastDay:'',
+    daily:{date:'', meditate:false, stick:false, fortune:false, breaths:0},
+    createdAt: todayStr()};
+}
+function gradeOf(state){return ROOT_GRADES.find(g=>g.en===state.gradeEn)||ROOT_GRADES[4]}
+function save(){try{localStorage.setItem(SAVE_KEY, JSON.stringify(S))}catch(e){}}
+function load(){try{const raw=localStorage.getItem(SAVE_KEY);return raw?JSON.parse(raw):null}catch(e){return null}}
+function ensureDaily(){
+  const t = todayStr();
+  if(S.daily.date !== t){
+    const yesterday = todayStr(new Date(Date.now()-86400000));
+    S.streak = (S.lastDay === yesterday) ? S.streak+1 : 1;
+    S.lastDay = t;
+    S.daily = {date:t, meditate:false, stick:false, fortune:false, breaths:0};
+    save();
+  }
+}
+function gainXp(base){
+  const mult = gradeOf(S).mult * (1 + artifactBonusPct(S.artifacts)/100)
+             * (1 + Math.min(S.streak,30)*0.02);
+  const gained = Math.max(1, Math.round(base*mult));
+  const before = realmAt(S.xp, S.passedGates);
+  S.xp = clampXp(S.xp + gained, S.passedGates);
+  const after = realmAt(S.xp, S.passedGates);
+  save(); render();
+  return {gained, leveled: after.rank > before.rank, after};
+}
+function maybeDropArtifact(chance){
+  const missing = ARTIFACTS.filter(a=>!S.artifacts.includes(a.id));
+  if(!missing.length || Math.random() > chance) return null;
+  const weights = {Common:50, Rare:28, Epic:14, Legendary:6, Mythic:2};
+  let total = missing.reduce((s,a)=>s+weights[a.rarity],0);
+  let roll = Math.random()*total, pick = missing[0];
+  for(const a of missing){ roll -= weights[a.rarity]; if(roll<=0){pick=a;break} }
+  S.artifacts.push(pick.id); save(); render();
+  return pick;
+}
+
+function el(id){return document.getElementById(id)}
+function awaken(){
+  const v = el('bd').value;
+  if(!v){alert('Please enter your birth date.');return}
+  const nick = el('nickname').value.trim().slice(0,20);
+  S = freshState(v, nick); ensureDaily(); save();
+  const a = animalInfo(S.animal), g = gradeOf(S), ei = ELEMENT_INFO[S.element];
+  el('root-out').innerHTML = '<div class="sharecard"><h2>'+a.emoji+' '+S.element+' '+S.animal+' · '+g.en+' '+g.zh+'</h2>'
+    +'<p>Your spirit root is <strong>'+ei.icon+' '+S.element+' '+ei.zh+'</strong> — '+ei.desc+'.</p>'
+    +'<p>'+g.note+' Cultivation speed ×'+g.mult.toFixed(2)+'.</p>'
+    +'<p>Welcome to the path, <strong>'+esc(S.nickname)+'</strong>. Your first realm: Qi Refining Early 練氣初期.</p></div>';
+  el('game').style.display='block'; render();
+  el('game').scrollIntoView({behavior:'smooth'});
+}
+function render(){
+  if(!S) return;
+  ensureDaily();
+  const r = realmAt(S.xp, S.passedGates);
+  const a = animalInfo(S.animal), g = gradeOf(S);
+  el('player-title').textContent = '🧘 '+S.nickname+' — '+a.emoji+' '+S.element+' '+S.animal;
+  el('realm-now').textContent = (r.realm.world==='immortal'?'☁️ ':'🌍 ')
+    + r.realm.en+' '+r.substage.en+' · '+r.realm.zh+r.substage.zh;
+  el('realm-fill').style.width = r.pct.toFixed(1)+'%';
+  el('realm-progress').textContent = r.gateRealm>0
+    ? '⚡ Tribulation pending: survive the lightning to break through to '
+      + REALMS[r.gateRealm].en+' '+REALMS[r.gateRealm].zh
+      + (REALMS[r.gateRealm].world==='immortal' && r.realm.world==='mortal'
+         ? ' — and ascend to the Immortal Realm 飛升仙界!' : '.')
+    : S.xp.toLocaleString()+' XP · next stage at '+r.nextXp.toLocaleString()+' XP';
+  el('stat-row').innerHTML =
+    '<span class="chip">'+ELEMENT_INFO[S.element].icon+' '+S.element+' root '+g.zh+' ×'+g.mult.toFixed(2)+'</span>'
+    +'<span class="chip">🔥 '+S.streak+'-day streak</span>'
+    +'<span class="chip">🏺 '+S.artifacts.length+'/'+ARTIFACTS.length+' artifacts (+'+artifactBonusPct(S.artifacts)+'% XP)</span>'
+    +'<span class="chip">⭐ '+S.xp.toLocaleString()+' XP</span>';
+  el('btn-meditate').disabled = S.daily.meditate;
+  el('btn-stick').disabled = S.daily.stick;
+  el('btn-fortune').disabled = S.daily.fortune;
+  el('trib-card').style.display = r.gateRealm>0 ? 'block' : 'none';
+  if(r.gateRealm>0){
+    el('trib-text').textContent = 'The heavens test every breakthrough. Stop the lightning marker inside the golden zone'
+      + (REALMS[r.gateRealm].world==='immortal' && r.realm.world==='mortal'
+         ? ' three times to ascend 飛升!' : ' to break through.')
+      + ' Failure costs a little XP — the Dao rewards persistence.';
+  }
+  const cell = (realm,i)=>{
+    const cls = i<r.realmIdx ? 'done' : i===r.realmIdx ? 'current' : 'locked';
+    const sub = i===r.realmIdx ? ' · '+r.substage.en+' '+r.substage.zh : '';
+    return '<div class="realm-cell '+cls+'">'+(i<r.realmIdx?'✅':i===r.realmIdx?'🧘':'🔒')
+      +' <strong>'+realm.en+' '+realm.zh+'</strong>'+sub
+      +'<br><small>'+realm.xp.toLocaleString()+' XP</small></div>';
+  };
+  el('mortal-grid').innerHTML = REALMS.map((x,i)=>x.world==='mortal'?cell(x,i):'').join('');
+  el('immortal-grid').innerHTML = REALMS.map((x,i)=>x.world==='immortal'?cell(x,i):'').join('');
+  el('artifact-grid').innerHTML = ARTIFACTS.map(x=>{
+    const owned = S.artifacts.includes(x.id);
+    return '<div class="artifact'+(owned?'':' locked')+'"><div class="icon">'+(owned?x.icon:'❔')+'</div>'
+      +'<strong>'+(owned?x.en+' '+x.zh:'???')+'</strong><br><small>'+x.rarity+' · +'+x.bonus+'% XP</small></div>';
+  }).join('');
+  renderBoard();
+}
+function renderBoard(){
+  const me = {nickname:S.nickname, xp:S.xp, me:true};
+  const rows = sortBoard(SAMPLE_BOARD.concat([me]));
+  el('board-body').innerHTML = rows.map((row,i)=>
+    '<tr><td>'+(i+1)+'</td><td class="'+(row.me?'me':'')+'">'+esc(row.nickname)+(row.me?' (you)':'')
+    +'</td><td class="'+(row.me?'me':'')+'">'+realmLabel(row.xp)+'</td>'
+    +'<td class="'+(row.me?'me':'')+'">'+row.xp.toLocaleString()+'</td></tr>').join('');
+  maybeFetchOnlineBoard();
+}
+let boardFetched = false;
+function maybeFetchOnlineBoard(){
+  if(boardFetched || !SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey) return;
+  boardFetched = true;
+  fetch(SUPABASE_CONFIG.url+'/rest/v1/'+SUPABASE_CONFIG.table
+      +'?select=nickname,realm_label,xp&order=realm_rank.desc,xp.desc&limit=50',
+    {headers:{apikey:SUPABASE_CONFIG.anonKey,
+              Authorization:'Bearer '+SUPABASE_CONFIG.anonKey}})
+    .then(r=>r.json()).then(rows=>{
+      if(!Array.isArray(rows) || !rows.length) return;
+      el('board-note').textContent = 'Live leaderboard — ranked by realm, then cultivation XP.';
+      el('board-body').innerHTML = rows.map((row,i)=>
+        '<tr><td>'+(i+1)+'</td><td>'+esc(row.nickname)+'</td><td>'+esc(row.realm_label)
+        +'</td><td>'+Number(row.xp).toLocaleString()+'</td></tr>').join('');
+    }).catch(()=>{});
+}
+function dailyAction(kind){
+  if(!S || S.daily[kind]) return;
+  S.daily[kind] = true;
+  let msg = '';
+  if(kind==='meditate'){
+    const res = gainXp(30);
+    msg = '🧘 You meditate at dawn. +'+res.gained+' XP.';
+  }else if(kind==='stick'){
+    const seed = hashStr(todayStr()+S.birthISO)%24+1;
+    const luck = hashStr('luck'+todayStr()+S.birthISO)%3;
+    const base = [20,35,60][luck];
+    const res = gainXp(base);
+    msg = '🎋 Fortune stick No. '+seed+' — '+['a quiet omen','a favorable omen','a GREAT omen'][luck]
+        + '. Insight grants +'+res.gained+' XP. <a href="fortune-sticks.html">Draw at the temple</a>';
+  }else{
+    const res = gainXp(25);
+    msg = '🔮 Today\'s fortune aligns with your root. +'+res.gained+' XP. '
+        + '<a href="daily.html">Read your daily fortune</a>';
+  }
+  const drop = maybeDropArtifact(0.18);
+  if(drop) msg += '<br>🏺 Artifact found: <strong>'+drop.icon+' '+drop.en+' '+drop.zh+'</strong> ('+drop.rarity+', +'+drop.bonus+'% XP forever)';
+  const r = realmAt(S.xp, S.passedGates);
+  if(r.gateRealm>0) msg += '<br>⚡ <strong>Tribulation clouds gather…</strong> Face the lightning below!';
+  el('daily-out').innerHTML = '<div class="card">'+msg+'</div>';
+  save(); render();
+}
+let breathPos=0, breathDir=1, tribPos=0, tribDir=1, tribHits=0;
+function animateBars(){
+  breathPos += breathDir*1.4; if(breathPos>100||breathPos<0) breathDir*=-1;
+  tribPos += tribDir*2.2; if(tribPos>100||tribPos<0) tribDir*=-1;
+  const bm=el('breath-marker'), tm=el('trib-marker');
+  if(bm) bm.style.left = breathPos+'%';
+  if(tm) tm.style.left = tribPos+'%';
+  requestAnimationFrame(animateBars);
+}
+function breath(){
+  if(!S) return;
+  if(S.daily.breaths >= BREATH_DAILY_CAP){
+    el('breath-out').textContent = 'Your meridians are full for today — come back tomorrow.';
+    return;
+  }
+  if(breathPos>=40 && breathPos<=60){
+    S.daily.breaths++;
+    const res = gainXp(4);
+    el('breath-out').textContent = '🌬️ Perfect breath +'+res.gained+' XP ('+S.daily.breaths+'/'+BREATH_DAILY_CAP+' today)';
+    const drop = maybeDropArtifact(0.03);
+    if(drop) el('breath-out').textContent += ' · 🏺 '+drop.en+' found!';
+  }else{
+    el('breath-out').textContent = 'The breath scatters… aim for the golden zone.';
+  }
+  save(); render();
+}
+function strike(){
+  if(!S) return;
+  const r = realmAt(S.xp, S.passedGates);
+  if(r.gateRealm<0) return;
+  const ascension = REALMS[r.gateRealm].world==='immortal' && r.realm.world==='mortal';
+  const need = ascension ? 3 : 1;
+  if(tribPos>=42 && tribPos<=58){
+    tribHits++;
+    if(tribHits>=need){
+      tribHits=0;
+      S.passedGates.push(r.gateRealm);
+      const nr = realmAt(S.xp, S.passedGates);
+      const drop = maybeDropArtifact(0.65);
+      el('trib-out').innerHTML = '🎉 <strong>Breakthrough!</strong> You are now '
+        + nr.realm.en+' '+nr.substage.en+' '+nr.realm.zh+nr.substage.zh
+        + (ascension ? ' — you have ASCENDED to the Immortal Realm 飛升仙界! ☁️' : '.')
+        + (drop ? '<br>🏺 Tribulation gift: '+drop.icon+' '+drop.en+' '+drop.zh : '');
+      save(); render();
+    }else{
+      el('trib-out').textContent = '⚡ Lightning '+tribHits+'/'+need+' endured — again!';
+    }
+  }else{
+    tribHits=0;
+    const loss = Math.round((S.xp - stageThresholds(r.realmIdx)[3]) * 0.3) + 5;
+    S.xp = Math.max(stageThresholds(r.realmIdx)[3], S.xp - loss);
+    el('trib-out').textContent = '💥 The lightning scatters your qi (-'+loss+' XP). Breathe, and try again.';
+    save(); render();
+  }
+}
+function shareCard(){
+  if(!S) return;
+  const r = realmAt(S.xp, S.passedGates);
+  const text = '🏮 I am '+S.nickname+', a '+S.element+' '+S.animal+' with a '+gradeOf(S).en
+    +' — now at '+r.realm.en+' '+r.substage.en+' '+r.realm.zh+r.substage.zh
+    +' ('+S.xp.toLocaleString()+' XP, '+S.artifacts.length+' artifacts). '
+    +'Find your spirit root and cultivate with me:';
+  el('share-out').innerHTML = '<div class="sharecard"><h2>'+animalInfo(S.animal).emoji+' '+esc(S.nickname)+'</h2>'
+    +'<p>'+S.element+' '+S.animal+' · '+gradeOf(S).en+' '+gradeOf(S).zh+'</p>'
+    +'<p class="big">'+r.realm.en+' '+r.substage.en+'<br>'+r.realm.zh+r.substage.zh+'</p>'
+    +'<p>'+S.xp.toLocaleString()+' XP · 🔥 '+S.streak+'-day streak · 🏺 '+S.artifacts.length+' artifacts</p></div>';
+  shareResult('My cultivation realm', text);
+}
+function resetGame(){
+  if(!confirm('Abandon this cultivation and start over? Your progress will be erased.')) return;
+  try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  S=null; el('game').style.display='none'; el('root-out').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+if(typeof document!=='undefined' && el('cult-root')){
+  el('breath-zone').style.left='40%'; el('breath-zone').style.width='20%';
+  el('trib-zone').style.left='42%'; el('trib-zone').style.width='16%';
+  const saved = load();
+  if(saved && saved.birthISO){
+    S = saved; ensureDaily();
+    el('bd').value = S.birthISO; el('nickname').value = S.nickname;
+    el('game').style.display='block'; render();
+  }
+  requestAnimationFrame(animateBars);
+}
+</script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization. Readings are original, AI-assisted cultural content — not from a temple oracle or a human fortune-teller.</p></footer></body></html>
