@@ -17,6 +17,35 @@
 .trib-zone{position:absolute;top:0;bottom:0;background:#d9a441aa;border-left:2px solid #ffe9b8;border-right:2px solid #ffe9b8}
 .trib-marker{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 8px #fff}
 table.board td.me{background:#fdf0d2;font-weight:bold}
+.player-flex{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.player-info{flex:1 1 320px;min-width:260px}
+.avatar-box{flex:0 0 220px;text-align:center}
+#avatar-btn{background:linear-gradient(170deg,#fffdf6,#fdf0d2);border:2px solid #d9a441;border-radius:18px;padding:8px 4px 2px;cursor:pointer;width:220px;max-width:100%}
+#avatar-btn:focus-visible{outline:3px solid #7a1f1f;outline-offset:2px}
+#avatar-btn svg{display:block;margin:auto}
+.avatar-bubble{background:#fff8ec;border:1px solid #d9bd7f;color:#2b2118;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:15px;min-height:44px}
+.avatar-cap{color:#4a3f33;font-size:14px;margin:6px 0 0}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes auraPulse{0%,100%{opacity:.45}50%{opacity:.85}}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes flashBolt{0%,55%,100%{opacity:.15}60%,75%{opacity:1}}
+@keyframes burstGlow{0%{filter:drop-shadow(0 0 0 #d9a441)}40%{filter:drop-shadow(0 0 18px #d9a441)}100%{filter:drop-shadow(0 0 0 #d9a441)}}
+.avatar-fig{animation:floaty 3s ease-in-out infinite}
+.avatar-aura{animation:auraPulse 3s ease-in-out infinite}
+.avatar-orbit{transform-box:fill-box;transform-origin:center;animation:spinSlow 9s linear infinite}
+.avatar-halo{transform-box:fill-box;transform-origin:center;animation:spinSlow 24s linear infinite}
+.avatar-bolt{animation:flashBolt 1.6s ease-in-out infinite}
+#avatar-btn.burst{animation:burstGlow .9s ease-out}
+.quest-list{list-style:none;padding:0;margin:10px 0}
+.quest-list li{padding:7px 12px;border:1px solid #e8d5ae;border-radius:10px;margin:6px 0;background:#fff;color:#2b2118}
+.quest-list li.done{background:#f7ead0;color:#4a3f33}
+.login-track{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.login-day{flex:1 1 64px;text-align:center;border:1px solid #e8d5ae;border-radius:10px;padding:8px 4px;background:#fff;color:#2b2118;font-size:14px}
+.login-day.today{border-color:#7a1f1f;background:#fdf0d2;font-weight:bold}
+.login-day.claimed{background:#f7ead0;color:#4a3f33}
+.encounter-box{border:2px dashed #d9a441;border-radius:14px;padding:14px 16px;background:#fffdf6;color:#2b2118;margin:10px 0}
+@media(max-width:640px){.avatar-box{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.avatar-fig,.avatar-aura,.avatar-orbit,.avatar-halo,.avatar-bolt,#avatar-btn.burst{animation:none}}
 .stat-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 </style></head><body>
 <header><div class="logo">🏮 Fortune Lantern</div><nav><a class="nav-game" href="cultivation.html">⚔️ Cultivation Game</a><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="tarot.html">Tarot</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
@@ -31,17 +60,30 @@ table.board td.me{background:#fdf0d2;font-weight:bold}
 <div id="root-out"></div></div>
 
 <div id="game" style="display:none">
+<div id="return-out"></div>
 <div class="card"><h2 id="player-title">🧘 Your cultivation</h2>
+<div class="player-flex">
+<div class="avatar-box">
+<button id="avatar-btn" type="button" onclick="tapAvatar()" aria-label="Your cultivator — tap for a word of wisdom"><span id="avatar-wrap"></span></button>
+<div id="avatar-bubble" class="avatar-bubble" aria-live="polite">🧘 Your cultivator is meditating. Tap them for a word of wisdom.</div>
+<p class="avatar-cap" id="avatar-cap"></p>
+</div>
+<div class="player-info">
 <div id="realm-now" class="big"></div>
 <div class="realm-bar"><div id="realm-fill" style="width:0%"></div></div>
 <p id="realm-progress"></p>
 <div class="stat-row" id="stat-row"></div>
 <div id="share-out"></div>
 <p><button class="btn" onclick="shareCard()">Share my realm</button>
-<button class="btn secondary" onclick="resetGame()">Start over</button></p></div>
+<button class="btn secondary" onclick="resetGame()">Start over</button></p>
+</div></div></div>
 
 <div class="card"><h2>☀️ Daily cultivation</h2>
-<p>Come back every day: meditate, draw a fortune stick for insight, and read your <a href="daily.html">daily fortune</a> — each grants cultivation XP once per day. A daily streak and a rarer spirit root multiply your gains.</p>
+<p>Come back every day: meditate, draw a fortune stick for insight, and read your <a href="daily.html">daily fortune</a> — each grants cultivation XP once per day. A daily streak and a rarer spirit root multiply your gains. While you are away, your cultivator keeps meditating in seclusion 閉關 — return to collect offline XP (up to 12 hours).</p>
+<h3>📜 Daily quests 每日任務</h3>
+<ul class="quest-list" id="quest-list"></ul>
+<h3>🎁 7-day login rewards 七日獎勵</h3>
+<div id="login-out"></div>
 <p><button class="btn" id="btn-meditate" onclick="dailyAction('meditate')">🧘 Meditate</button>
 <button class="btn" id="btn-stick" onclick="dailyAction('stick')">🎋 Draw fortune stick</button>
 <button class="btn" id="btn-fortune" onclick="dailyAction('fortune')">🔮 Claim daily fortune bonus</button></p>
@@ -49,7 +91,9 @@ table.board td.me{background:#fdf0d2;font-weight:bold}
 <h3>🌬️ Breathing practice</h3>
 <p>Small gains any time: press when the breath marker is in the golden zone. Up to 20 successful breaths a day.</p>
 <div class="trib-track"><div class="trib-zone" id="breath-zone"></div><div class="trib-marker" id="breath-marker"></div></div>
-<p><button class="btn secondary" onclick="breath()">Breathe</button> <span id="breath-out"></span></p></div>
+<p><button class="btn secondary" onclick="breath()">Breathe</button> <span id="breath-out"></span></p>
+<h3>🌟 Today's fateful encounter 奇遇</h3>
+<div id="encounter-out"></div></div>
 
 <div class="card" id="trib-card" style="display:none"><h2>⚡ Heavenly Tribulation 天劫</h2>
 <p id="trib-text"></p>
@@ -74,6 +118,7 @@ table.board td.me{background:#fdf0d2;font-weight:bold}
 <div class="card"><h2>📖 How it works</h2>
 <p><strong>Spirit root:</strong> your zodiac animal + birth-year element (Metal 金 · Wood 木 · Water 水 · Fire 火 · Earth 土), with a grade from Heavenly Root 天靈根 down to Five-Element Root 五行靈根. Rarer roots cultivate faster.</p>
 <p><strong>Realms:</strong> 9 mortal realms and 7 immortal realms, four stages each — 64 stages from Qi Refining to Daluo. Realms above Daluo are sealed for now (Coming Soon).</p>
+<p><strong>Seclusion:</strong> your cultivator meditates while you are away — offline XP accrues at 60% efficiency for up to 12 hours, then waits for your return. Daily quests, a 7-day login cycle and a daily fateful encounter 奇遇 keep the path lively.</p>
 <p><strong>Progress</strong> is saved in your browser (localStorage). Clearing browser data resets your cultivation, so share your realm card to keep a record of your glory.</p>
 <p>Want the story behind your sign? <a href="what-is-chinese-zodiac.html">What is the Chinese Zodiac?</a> · <a href="reports.html">Personal reports</a></p></div>
 <script src="app.js"></script>
@@ -215,11 +260,24 @@ function freshState(birthISO, nickname){
   return {birthISO, playerId:newPlayerId(), nickname: nickname||'Wandering Cultivator',
     animal:z.animal, element:z.element, gradeEn:grade.en,
     xp:0, passedGates:[], artifacts:[], streak:0, lastDay:'',
-    daily:{date:'', meditate:false, stick:false, fortune:false, breaths:0},
+    daily:{date:'', meditate:false, stick:false, fortune:false, breaths:0,
+           encounter:false, encounterResult:'', chest:false},
+    lastSeen:Date.now(), pendingLogin:true,
+    loginRewardDate:'', loginDay:0, loginXp:0,
     createdAt: todayStr()};
 }
 function gradeOf(state){return ROOT_GRADES.find(g=>g.en===state.gradeEn)||ROOT_GRADES[4]}
-function save(){try{localStorage.setItem(SAVE_KEY, JSON.stringify(S))}catch(e){}}
+function save(){if(S) S.lastSeen=Date.now();
+  try{localStorage.setItem(SAVE_KEY, JSON.stringify(S))}catch(e){}}
+function migrateSave(){
+  if(!S) return;
+  if(!S.daily) S.daily={date:'',meditate:false,stick:false,fortune:false,breaths:0};
+  if(S.daily.encounter===undefined) S.daily.encounter=false;
+  if(S.daily.encounterResult===undefined) S.daily.encounterResult='';
+  if(S.daily.chest===undefined) S.daily.chest=false;
+  if(!S.lastSeen) S.lastSeen=Date.now(); /* old saves: no retroactive offline XP */
+  if(S.loginRewardDate===undefined){S.loginRewardDate='';S.loginDay=0;S.loginXp=0;S.pendingLogin=true}
+}
 function load(){try{const raw=localStorage.getItem(SAVE_KEY);return raw?JSON.parse(raw):null}catch(e){return null}}
 function ensureDaily(){
   const t = todayStr();
@@ -227,14 +285,19 @@ function ensureDaily(){
     const yesterday = todayStr(new Date(Date.now()-86400000));
     S.streak = (S.lastDay === yesterday) ? S.streak+1 : 1;
     S.lastDay = t;
-    S.daily = {date:t, meditate:false, stick:false, fortune:false, breaths:0};
+    S.daily = {date:t, meditate:false, stick:false, fortune:false, breaths:0,
+               encounter:false, encounterResult:'', chest:false};
+    S.pendingLogin = true;
     save();
   }
 }
-function gainXp(base){
+function calcGain(base){
   const mult = gradeOf(S).mult * (1 + artifactBonusPct(S.artifacts)/100)
              * (1 + Math.min(S.streak,30)*0.02);
-  const gained = Math.max(1, Math.round(base*mult));
+  return Math.max(1, Math.round(base*mult));
+}
+function gainXp(base){
+  const gained = calcGain(base);
   const before = realmAt(S.xp, S.passedGates);
   S.xp = clampXp(S.xp + gained, S.passedGates);
   const after = realmAt(S.xp, S.passedGates);
@@ -263,7 +326,10 @@ function awaken(){
     +'<p>Your spirit root is <strong>'+ei.icon+' '+S.element+' '+ei.zh+'</strong> — '+ei.desc+'.</p>'
     +'<p>'+g.note+' Cultivation speed ×'+g.mult.toFixed(2)+'.</p>'
     +'<p>Welcome to the path, <strong>'+esc(S.nickname)+'</strong>. Your first realm: Qi Refining Early 練氣初期.</p></div>';
-  el('game').style.display='block'; render();
+  el('game').style.display='block';
+  const report = processPendingLogin();
+  render();
+  if(report) el('return-out').innerHTML = report;
   el('game').scrollIntoView({behavior:'smooth'});
 }
 function render(){
@@ -286,6 +352,7 @@ function render(){
     +'<span class="chip">🔥 '+S.streak+'-day streak</span>'
     +'<span class="chip">🏺 '+S.artifacts.length+'/'+ARTIFACTS.length+' artifacts (+'+artifactBonusPct(S.artifacts)+'% XP)</span>'
     +'<span class="chip">⭐ '+S.xp.toLocaleString()+' XP</span>';
+  renderAvatar(r); renderQuests(); renderLogin(); renderEncounter();
   el('btn-meditate').disabled = S.daily.meditate;
   el('btn-stick').disabled = S.daily.stick;
   el('btn-fortune').disabled = S.daily.fortune;
@@ -394,6 +461,7 @@ function maybeFetchOnlineBoard(force){
 }
 function dailyAction(kind){
   if(!S || S.daily[kind]) return;
+  processPendingLogin();
   S.daily[kind] = true;
   let msg = '';
   if(kind==='meditate'){
@@ -415,7 +483,9 @@ function dailyAction(kind){
   if(drop) msg += '<br>🏺 Artifact found: <strong>'+drop.icon+' '+drop.en+' '+drop.zh+'</strong> ('+drop.rarity+', +'+drop.bonus+'% XP forever)';
   const r = realmAt(S.xp, S.passedGates);
   if(r.gateRealm>0) msg += '<br>⚡ <strong>Tribulation clouds gather…</strong> Face the lightning below!';
+  msg += checkChest();
   el('daily-out').innerHTML = '<div class="card">'+msg+'</div>';
+  avatarBurst();
   save(); render();
 }
 let breathPos=0, breathDir=1, tribPos=0, tribDir=1, tribHits=0;
@@ -429,6 +499,7 @@ function animateBars(){
 }
 function breath(){
   if(!S) return;
+  processPendingLogin();
   if(S.daily.breaths >= BREATH_DAILY_CAP){
     el('breath-out').textContent = 'Your meridians are full for today — come back tomorrow.';
     return;
@@ -439,6 +510,9 @@ function breath(){
     el('breath-out').textContent = '🌬️ Perfect breath +'+res.gained+' XP ('+S.daily.breaths+'/'+BREATH_DAILY_CAP+' today)';
     const drop = maybeDropArtifact(0.03);
     if(drop) el('breath-out').textContent += ' · 🏺 '+drop.en+' found!';
+    const chestMsg = checkChest();
+    if(chestMsg) el('breath-out').innerHTML += chestMsg;
+    avatarBurst();
   }else{
     el('breath-out').textContent = 'The breath scatters… aim for the golden zone.';
   }
@@ -461,7 +535,7 @@ function strike(){
         + nr.realm.en+' '+nr.substage.en+' '+nr.realm.zh+nr.substage.zh
         + (ascension ? ' — you have ASCENDED to the Immortal Realm 飛升仙界! ☁️' : '.')
         + (drop ? '<br>🏺 Tribulation gift: '+drop.icon+' '+drop.en+' '+drop.zh : '');
-      save(); render();
+      save(); render(); avatarBurst();
     }else{
       el('trib-out').textContent = '⚡ Lightning '+tribHits+'/'+need+' endured — again!';
     }
@@ -492,15 +566,380 @@ function resetGame(){
   S=null; el('game').style.display='none'; el('root-out').innerHTML='';
   window.scrollTo({top:0,behavior:'smooth'});
 }
+
+/* ================= P0: offline seclusion, avatar, quests, encounters ================= */
+const OFFLINE_CAP_HOURS = 12, OFFLINE_EFFICIENCY = 0.6, OFFLINE_MIN_MINUTES = 30;
+function offlineBaseXp(hours, realmIdx){
+  return Math.min(hours, OFFLINE_CAP_HOURS) * (3 + realmIdx*4) * OFFLINE_EFFICIENCY;
+}
+function fmtAway(ms){
+  const mins = Math.floor(ms/60000), h = Math.floor(mins/60), m = mins%60;
+  return h>0 ? h+'h '+m+'m' : m+'m';
+}
+const SECLUSION_LINES = [
+  'A crane circled the cave three times, then left a single white feather.',
+  'Rain drummed on the roof tiles in a rhythm suspiciously like a sutra.',
+  'Somewhere below the mountain, a temple bell counted the hours for you.',
+  'Fireflies gathered at the cave mouth, as if listening.',
+  'The old pine outside dropped a cone. You took it as applause.',
+  'A dream of flying over rivers faded as you opened your eyes.'
+];
+function offlineReport(awayMs){
+  if(!S || awayMs < OFFLINE_MIN_MINUTES*60000) return '';
+  const hours = awayMs/3600000;
+  const r0 = realmAt(S.xp, S.passedGates);
+  const before = S.xp;
+  const res = gainXp(Math.max(1, Math.round(offlineBaseXp(hours, r0.realmIdx))));
+  const added = S.xp - before;
+  const line = SECLUSION_LINES[hashStr('seclusion'+todayStr()+S.birthISO)%SECLUSION_LINES.length];
+  let msg = '<div class="card"><h2>🌙 Seclusion complete 閉關歸來</h2>'
+    + '<p>Welcome back, <strong>'+esc(S.nickname)+'</strong>. Your cultivator meditated in seclusion for <strong>'
+    + fmtAway(awayMs)+'</strong>'
+    + (hours>OFFLINE_CAP_HOURS ? ' (offline XP caps at '+OFFLINE_CAP_HOURS+' hours)' : '')
+    + ' and gathered <strong>+'+added+' XP</strong>.</p>'
+    + '<p><em>'+line+'</em></p>';
+  if(added < res.gained)
+    msg += '<p>⚡ Your qi is full — <strong>tribulation clouds are waiting</strong> below.</p>';
+  else if(res.after.gateRealm>0)
+    msg += '<p>⚡ <strong>Tribulation clouds gather…</strong> Face the lightning below!</p>';
+  return msg + '</div>';
+}
+
+const LOGIN_REWARDS = [20,30,40,50,70,90,150];
+let claimingLogin = false;
+function processPendingLogin(){
+  if(!S || claimingLogin || !S.pendingLogin) return '';
+  if(S.loginRewardDate === todayStr()){ S.pendingLogin=false; save(); return ''; }
+  claimingLogin = true;
+  const day = ((Math.max(S.streak,1)-1) % 7) + 1;
+  const res = gainXp(LOGIN_REWARDS[day-1]);
+  S.pendingLogin = false;
+  S.loginRewardDate = todayStr(); S.loginDay = day; S.loginXp = res.gained;
+  let extra = '';
+  if(day===7){
+    const drop = maybeDropArtifact(1);
+    if(drop) extra = '<br>🏺 Day-7 gift: <strong>'+drop.icon+' '+drop.en+' '+drop.zh+'</strong> ('+drop.rarity+')';
+  }
+  save(); claimingLogin = false; render();
+  return '<div class="card"><h2>🎁 Day '+day+' login reward</h2>'
+    + '<p>The sect kitchen sends its regards: <strong>+'+res.gained+' XP</strong>.'
+    + (day===7 ? ' A full seven days on the path!' : ' Come back tomorrow for day '+(day+1)+'.')
+    + extra + '</p></div>';
+}
+function renderLogin(){
+  if(!S || !el('login-out')) return;
+  const todayDay = S.loginRewardDate===todayStr() ? S.loginDay
+                 : ((Math.max(S.streak,1)-1)%7)+1;
+  el('login-out').innerHTML = '<div class="login-track">'
+    + LOGIN_REWARDS.map((xp,i)=>{
+        const d=i+1;
+        const cls = d===todayDay && S.loginRewardDate===todayStr() ? 'claimed'
+                  : d===todayDay ? 'today' : '';
+        const mark = d===todayDay && S.loginRewardDate===todayStr() ? '✅ ' : '';
+        return '<div class="login-day '+cls+'">'+mark+'Day '+d+'<br>+'+xp+' XP'
+             + (d===7?'<br>🏺 gift':'')+'</div>';
+      }).join('')
+    + '</div><p><small>Rewards follow your daily streak and reset with it. Day 7 also grants an artifact.</small></p>';
+}
+
+function questState(){
+  return [
+    {id:'meditate', label:'🧘 Meditate at dawn', done:!!S.daily.meditate},
+    {id:'stick', label:'🎋 Draw a fortune stick', done:!!S.daily.stick},
+    {id:'fortune', label:'🔮 Claim the daily fortune bonus', done:!!S.daily.fortune},
+    {id:'breath', label:'🌬️ Land 5 perfect breaths ('+Math.min(S.daily.breaths,5)+'/5)',
+     done:S.daily.breaths>=5},
+    {id:'encounter', label:'🌟 Resolve today\'s fateful encounter', done:!!S.daily.encounter}
+  ];
+}
+function renderQuests(){
+  if(!S || !el('quest-list')) return;
+  const qs = questState();
+  el('quest-list').innerHTML = qs.map(q=>
+    '<li class="'+(q.done?'done':'')+'">'+(q.done?'✅':'⬜')+' '+q.label+'</li>').join('')
+    + '<li class="'+(S.daily.chest?'done':'')+'">'+(S.daily.chest?'🎁':'🔒')
+    + ' All quests complete — cultivation chest (+40 XP base)</li>';
+}
+function checkChest(){
+  if(!S || S.daily.chest) return '';
+  if(!questState().every(q=>q.done)) return '';
+  S.daily.chest = true; save();
+  const res = gainXp(40);
+  return '<br>🎁 <strong>Daily quests complete!</strong> Cultivation chest: +'+res.gained+' XP.';
+}
+
+const ENCOUNTERS = [
+ {t:'The Glowing Herb', x:'Behind the waterfall, a single herb glows faintly in the mist. Its leaves hum with qi.',
+  c:[{l:'Pick it carefully', xp:35, m:'The herb dissolves into warm qi in your palm.'},
+     {l:'Bow and leave it growing', xp:20, m:'The mountain remembers kindness. Your heart feels lighter.', art:0.2}]},
+ {t:'The Old Hermit', x:'An old hermit is fishing in a dry stream bed. "The fish are not the point," he says.',
+  c:[{l:'Sit and watch with him', xp:40, m:'An hour passes like a breath. Something in you settles.'},
+     {l:'Ask him the secret of immortality', xp:25, m:'He laughs: "Eat when hungry. Sleep when tired. Cultivate daily."'}]},
+ {t:'Beast on the Path', x:'A young spirit beast blocks the mountain path, growling at your lunch bundle.',
+  c:[{l:'Share your lunch', xp:30, m:'It eats, hiccups a spark, and trots off like an old friend.', art:0.2},
+     {l:'Stare it down with sword intent', xp:45, m:'It flees. Your intent sharpens — and so does your appetite.'}]},
+ {t:'Sword Tomb', x:'Half-buried in moss, a rusted sword hums when the wind passes.',
+  c:[{l:'Meditate beside it', xp:40, m:'Old battle memories wash through you like cold rain.'},
+     {l:'Pull it free', xp:15, m:'It crumbles to rust. Some legacies are only lessons.', art:0.3}]},
+ {t:'Tea House Rumor', x:'In a roadside tea house, travelers whisper of a peach tree that fruits once a century — tonight.',
+  c:[{l:'Follow the rumor', xp:50, m:'One bite of a century peach. Your meridians sing.'},
+     {l:'Stay for another pot of tea', xp:20, m:'The tea, honestly, was excellent.'}]},
+ {t:'Lost Child', x:'A small child is crying by the stream, clutching a wooden sword, thoroughly lost.',
+  c:[{l:'Walk them home', xp:35, m:'Their grandmother presses a warm bun and older wisdom into your hands.'},
+     {l:'Point the way and hurry on', xp:10, m:'You gain time, and lose a little warmth.'}]},
+ {t:'Meteor Night', x:'A meteor streaks down beyond the ridge, trailing silver fire.',
+  c:[{l:'Chase it before dawn', xp:55, m:'Star-iron, still warm. Your qi drinks deep.', art:0.3},
+     {l:'Make a wish instead', xp:20, m:'The wish feels heard. That counts for something.'}]},
+ {t:'Bamboo Flute', x:'Someone plays a flute deep in the bamboo grove. The melody bends the mist.',
+  c:[{l:'Answer with your own tune', xp:35, m:'Two melodies braid together, then silence. No one appears. The grove applauds in leaves.'},
+     {l:'Listen until it ends', xp:30, m:'You leave humming a tune that regulates breathing.'}]},
+ {t:'Mirror Lake', x:'The lake is perfectly still. Your reflection looks… slightly older, and wiser.',
+  c:[{l:'Ask your reflection a question', xp:40, m:'It mouths: "Keep going." Fair enough.'},
+     {l:'Skip a stone across it', xp:20, m:'Seven skips. A personal record, and a small joy.'}]},
+ {t:'The White Fox', x:'A white fox watches you from the shrine steps, unafraid, almost amused.',
+  c:[{l:'Offer a rice cake', xp:30, m:'It accepts with great dignity and vanishes between blinks.', art:0.2},
+     {l:'Follow it into the pines', xp:45, m:'It leads you to a spring of sweet spirit water, then is gone.'}]},
+ {t:'Thunder Wood', x:'Lightning struck an old tree last night. The charred heartwood still crackles.',
+  c:[{l:'Take a splinter for luck', xp:35, m:'It tingles in your sleeve all day, warding off gloom.', art:0.25},
+     {l:'Meditate in its shadow', xp:40, m:'Residual thunder qi tempers your meridians.'}]},
+ {t:'The Ferryman', x:'An ancient ferryman poles his boat across black water. "One coin, or one true story."',
+  c:[{l:'Tell a true story', xp:40, m:'He nods slowly. "That one was worth two crossings."'},
+     {l:'Pay the coin', xp:20, m:'The crossing is smooth, the silence companionable.'}]},
+ {t:'Snow Lotus', x:'High on the cliff, a snow lotus blooms where nothing should grow.',
+  c:[{l:'Climb for it', xp:55, m:'Fingers numb, heart blazing — the lotus is yours.'},
+     {l:'Sketch it from below', xp:25, m:'The sketch is terrible. The memory is perfect.'}]},
+ {t:'Bee Swarm', x:'Spirit bees have claimed the honey tree you had your eye on. They look organized.',
+  c:[{l:'Negotiate with smoke and patience', xp:40, m:'A treaty is reached: one comb, no stings.'},
+     {l:'Retreat with dignity', xp:15, m:'The bees respect a graceful withdrawal. Probably.'}]},
+ {t:'Stone Statue', x:'A mossy statue of a forgotten immortal holds an empty bowl toward the road.',
+  c:[{l:'Leave an offering of fruit', xp:30, m:'By morning the fruit is gone and the bowl is full of dew that tastes of spring.'},
+     {l:'Read the worn inscription', xp:35, m:'"…the path is the reward…" The rest has weathered away.'}]},
+ {t:'A Strange Dream', x:'Last night you dreamed you were a carp swimming up a waterfall of stars.',
+  c:[{l:'Meditate on the dream', xp:40, m:'Dragon gate or not, the swimming itself felt right.'},
+     {l:'Write it down', xp:25, m:'Ink dries. The dream stays. Both feel like cultivation.'}]},
+ {t:'The Beggar\'s Bowl', x:'A beggar by the gate holds out a bowl and a surprisingly knowing smile.',
+  c:[{l:'Give generously', xp:35, m:'"May your tribulations be small ones," he says, like a blessing with teeth.', art:0.2},
+     {l:'Ask his story', xp:30, m:'He was a sect elder once. Or a great liar. Either way, a fine tale.'}]},
+ {t:'Kite in the Pines', x:'A child\'s kite is tangled high in a pine, its string singing in the wind.',
+  c:[{l:'Leap up and free it', xp:35, m:'Lightness skill, applied to kindness. The child cheers.'},
+     {l:'Teach the child to climb', xp:30, m:'Slower, braver, better. The kite flies again.'}]},
+ {t:'The Old Well', x:'The village well echoes strangely today — your voice comes back a heartbeat late.',
+  c:[{l:'Shout your daoist name into it', xp:30, m:'The echo returns it like a title being conferred.'},
+     {l:'Draw a bucket and drink', xp:25, m:'Cold, sweet, faintly electric. Well water, upgraded.'}]},
+ {t:'Firefly River', x:'At dusk, fireflies rise from the reeds until the river seems to flow with stars.',
+  c:[{l:'Cultivate among them', xp:45, m:'Tiny lights, vast patience. Your qi learns both.'},
+     {l:'Catch one, then release it', xp:25, m:'It blinks twice — thanks, or Morse code. You choose thanks.'}]},
+ {t:'Chess Elder', x:'An elder plays chess alone under the plum tree, both sides, winning and losing.',
+  c:[{l:'Ask to play', xp:40, m:'You lose beautifully. "Again tomorrow," he says. A promise.'},
+     {l:'Watch the endgame', xp:30, m:'Black sacrifices everything and wins. Noted.'}]},
+ {t:'Broken Bridge', x:'The rope bridge over the gorge has lost half its planks. The far side smells of plum wine and rain.',
+  c:[{l:'Cross on the ropes', xp:50, m:'Heart hammering, feet light — you cross like a rumor.'},
+     {l:'Take the long way down', xp:25, m:'The gorge floor hides a hot spring. Detours have their own rewards.'}]},
+ {t:'Full Moon', x:'Tonight the moon is enormous and close, pouring silver over the rooftops.',
+  c:[{l:'Absorb moonlight on the roof', xp:45, m:'Cool qi floods in. Somewhere, a wolf approves.'},
+     {l:'Share moon cakes with neighbors', xp:30, m:'Sweetness, shared, multiplies. So does gossip.'}]},
+ {t:'Abandoned Shrine', x:'A tiny roadside shrine, long untended, its lantern long cold.',
+  c:[{l:'Clean it and relight the lantern', xp:40, m:'The flame stands straight in windless air. Someone, something, is pleased.'},
+     {l:'Rest in its shade', xp:20, m:'A good nap is also a form of respect.'}]},
+ {t:'Market Day', x:'The mountain market bustles: talismans, dubious pills, excellent noodles.',
+  c:[{l:'Haggle for a talisman', xp:30, m:'You overpay slightly and feel great about it.', art:0.3},
+     {l:'Noodles first, destiny later', xp:25, m:'The noodle master nods at your priorities.'}]},
+ {t:'Crane\'s Feather', x:'A crane drops a single feather that drifts down, glowing faintly, right to your feet.',
+  c:[{l:'Keep it as a bookmark', xp:30, m:'Every page you read afterward feels a little more profound.', art:0.2},
+     {l:'Wave thanks to the sky', xp:25, m:'The crane circles once. Message received.'}]},
+ {t:'Rain Shelter', x:'A sudden downpour drives you under a cliff overhang — already occupied by a traveling storyteller.',
+  c:[{l:'Trade stories until it clears', xp:40, m:'Hers involves a dragon, a debt, and a very patient turtle.'},
+     {l:'Meditate to the rain', xp:35, m:'Ten thousand drops, one rhythm.'}]},
+ {t:'The Locked Gate', x:'A stone gate in the hillside, sealed with an old formation. It hums when you approach.',
+  c:[{l:'Trace the formation with qi', xp:50, m:'It opens a crack — enough for a breath of ancient air and insight.'},
+     {l:'Knock politely', xp:20, m:'Nothing knocks back. This time.'}]},
+ {t:'Peach Blossom Spring', x:'Petals drift down a stream that, by every map, should not exist here.',
+  c:[{l:'Follow it upstream', xp:45, m:'You find the grove, drink from the spring, and lose an afternoon happily.'},
+     {l:'Gather fallen petals', xp:25, m:'They make a tea that tastes like early spring.'}]},
+ {t:'Star Chart', x:'A traveling astronomer unrolls a star chart and frowns at your birth date. "Interesting," she says.',
+  c:[{l:'Ask what she sees', xp:40, m:'"A lantern, lit late, burning long." You will take it.'},
+     {l:'Compare with your zodiac', xp:35, m:'East and West agree: keep cultivating. <a href="east-meets-west.html">East × West</a>'}]}
+];
+function encounterToday(){
+  return ENCOUNTERS[hashStr('encounter'+todayStr()+S.birthISO)%ENCOUNTERS.length];
+}
+function renderEncounter(){
+  if(!S || !el('encounter-out')) return;
+  if(S.daily.encounter){
+    el('encounter-out').innerHTML = '<div class="encounter-box">✅ '+S.daily.encounterResult
+      + '<br><small>A new fateful encounter arrives tomorrow.</small></div>';
+    return;
+  }
+  const e = encounterToday();
+  el('encounter-out').innerHTML = '<div class="encounter-box"><strong>🌟 '+esc(e.t)+'</strong>'
+    + '<p>'+esc(e.x)+'</p><p>'
+    + e.c.map((c,i)=>'<button class="btn secondary" onclick="chooseEncounter('+i+')">'
+        + esc(c.l)+'</button>').join(' ')
+    + '</p></div>';
+}
+function chooseEncounter(i){
+  if(!S || S.daily.encounter) return;
+  processPendingLogin();
+  const e = encounterToday(), c = e.c[i];
+  S.daily.encounter = true;
+  let msg = '<strong>'+esc(e.t)+'</strong> — '+c.m;
+  if(c.xp>0){ const res = gainXp(c.xp); msg += ' <strong>+'+res.gained+' XP</strong>'; }
+  if(c.art){ const drop = maybeDropArtifact(c.art);
+    if(drop) msg += '<br>🏺 Artifact found: <strong>'+drop.icon+' '+drop.en+' '+drop.zh+'</strong>'; }
+  S.daily.encounterResult = msg;
+  msg += checkChest();
+  S.daily.encounterResult = msg;
+  save(); render(); avatarBurst();
+}
+
+/* ---- Cultivator avatar: original SVG, no external assets ---- */
+const ELEMENT_COLORS = {
+  Metal:{robe:'#b8c4cc', dark:'#5f707c', aura:'#dfe9ee', glow:'#9fb6c4'},
+  Wood:{robe:'#2e7d4f', dark:'#1c4d30', aura:'#bfe3cd', glow:'#57a773'},
+  Water:{robe:'#1f4e79', dark:'#12314d', aura:'#bcd6ee', glow:'#4a86b8'},
+  Fire:{robe:'#b03a2e', dark:'#6e211a', aura:'#f6c9b8', glow:'#d96a4a'},
+  Earth:{robe:'#a67c2e', dark:'#6b4f1a', aura:'#eed9ae', glow:'#c39a45'}
+};
+const ELEMENT_ORDER = ['Metal','Wood','Water','Fire','Earth'];
+const AVATAR_QUOTES = [
+  'The Dao is patient. So am I. Mostly.',
+  'One breath at a time — that is the whole secret.',
+  'Tribulations are just exams with better special effects.',
+  'I have meditated. I have also napped. Balance.',
+  'A rarer root helps, but showing up daily wins.',
+  'The mountain does not hurry, yet everything is accomplished.',
+  'Tea first. Ascension second.',
+  'My sword intent is sharp. My lunch plans, sharper.',
+  'Sixty-four stages? I have time. I am basically immortal-adjacent.',
+  'Closed-door cultivation: door closed, snacks inside.',
+  'The heavens test me. I test their patience back.',
+  'Slow qi is still qi.',
+  'One day, Daluo. Today, breathing practice.',
+  'Fortune favors the cultivator who returns tomorrow.',
+  'I bow to no one — except the tea house auntie.',
+  'Even immortals started at Qi Refining Early.'
+];
+function animalAccessory(animal){
+  const skin='#ffd9b3', dark='#4a3220';
+  switch(animal){
+    case 'Rat': return '<circle cx="82" cy="52" r="11" fill="'+dark+'"/><circle cx="138" cy="52" r="11" fill="'+dark+'"/><circle cx="82" cy="52" r="5" fill="#f2b8c6"/><circle cx="138" cy="52" r="5" fill="#f2b8c6"/>';
+    case 'Ox': return '<path d="M78 58 Q58 44 62 26 Q76 38 86 46Z" fill="#e8d5ae"/><path d="M142 58 Q162 44 158 26 Q144 38 134 46Z" fill="#e8d5ae"/>';
+    case 'Tiger': return '<path d="M76 58 L70 34 L94 46Z" fill="#d97b2e"/><path d="M144 58 L150 34 L126 46Z" fill="#d97b2e"/><path d="M78 50 L76 42 M142 50 L144 42" stroke="'+dark+'" stroke-width="3"/>';
+    case 'Rabbit': return '<ellipse cx="84" cy="26" rx="8" ry="24" fill="#f4e6ee" transform="rotate(-10 84 26)"/><ellipse cx="136" cy="26" rx="8" ry="24" fill="#f4e6ee" transform="rotate(10 136 26)"/><ellipse cx="84" cy="28" rx="3.5" ry="15" fill="#f2b8c6" transform="rotate(-10 84 28)"/><ellipse cx="136" cy="28" rx="3.5" ry="15" fill="#f2b8c6" transform="rotate(10 136 28)"/>';
+    case 'Dragon': return '<path d="M80 56 Q66 34 76 16 Q84 34 92 44Z" fill="#d9a441"/><path d="M140 56 Q154 34 144 16 Q136 34 128 44Z" fill="#d9a441"/><path d="M84 92 Q66 96 60 106 M136 92 Q154 96 160 106" stroke="#d9a441" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    case 'Snake': return '<path d="M110 34 Q118 18 132 20 Q120 26 118 38Z" fill="#57a773"/><circle cx="110" cy="40" r="5" fill="#57a773"/>';
+    case 'Horse': return '<path d="M82 56 L78 30 L96 44Z" fill="'+dark+'"/><path d="M138 56 L142 30 L124 44Z" fill="'+dark+'"/><path d="M98 40 Q110 26 122 40 L118 48 Q110 40 102 48Z" fill="'+dark+'"/>';
+    case 'Goat': return '<path d="M80 54 Q60 50 58 32 Q74 34 84 44Z" fill="#e8d5ae"/><path d="M140 54 Q160 50 162 32 Q146 34 136 44Z" fill="#e8d5ae"/>';
+    case 'Monkey': return '<circle cx="70" cy="78" r="12" fill="'+skin+'"/><circle cx="150" cy="78" r="12" fill="'+skin+'"/><circle cx="70" cy="78" r="6" fill="#f2b8c6"/><circle cx="150" cy="78" r="6" fill="#f2b8c6"/>';
+    case 'Rooster': return '<circle cx="96" cy="34" r="9" fill="#c0392b"/><circle cx="110" cy="28" r="10" fill="#c0392b"/><circle cx="124" cy="34" r="9" fill="#c0392b"/>';
+    case 'Dog': return '<ellipse cx="72" cy="76" rx="10" ry="24" fill="'+dark+'" transform="rotate(12 72 76)"/><ellipse cx="148" cy="76" rx="10" ry="24" fill="'+dark+'" transform="rotate(-12 148 76)"/>';
+    case 'Pig': return '<circle cx="82" cy="52" r="11" fill="#f2b8c6"/><circle cx="138" cy="52" r="11" fill="#f2b8c6"/><ellipse cx="110" cy="94" rx="10" ry="7" fill="#f2b8c6"/><circle cx="106" cy="94" r="1.8" fill="#8a4a5a"/><circle cx="114" cy="94" r="1.8" fill="#8a4a5a"/>';
+    default: return '';
+  }
+}
+function avatarSvg(r){
+  const col = ELEMENT_COLORS[S.element] || ELEMENT_COLORS.Earth;
+  const grade = gradeOf(S);
+  const idx = r.realmIdx, immortal = idx>=9, ascended = idx>=8;
+  const gradient = ['Dual Root','Triple Root','Five-Element Root'].includes(grade.en);
+  const nextCol = ELEMENT_COLORS[ELEMENT_ORDER[(ELEMENT_ORDER.indexOf(S.element)+1)%5]];
+  const robeFill = gradient ? 'url(#robeGrad)' : col.robe;
+  let fx = '';
+  fx += '<ellipse class="avatar-aura" cx="110" cy="128" rx="'+(immortal?96:82)+'" ry="'+(immortal?104:92)
+      + '" fill="'+col.aura+'"/>';
+  if(idx>=4) fx += '<g class="avatar-halo"><circle cx="110" cy="82" r="58" fill="none" stroke="#d9a441" stroke-width="3" stroke-dasharray="10 8" opacity="0.85"/></g>';
+  if(immortal) fx += '<g class="avatar-halo"><circle cx="110" cy="82" r="70" fill="none" stroke="#b8860b" stroke-width="2" stroke-dasharray="4 10" opacity="0.7"/></g>';
+  if(immortal) fx += '<path d="M168 60 Q186 44 202 52 Q188 56 184 66 Q196 64 200 74 Q182 76 170 70Z" fill="#ffffff" opacity="0.95"/><circle cx="172" cy="62" r="3" fill="#2b2118"/>';
+  let base = '';
+  if(ascended){
+    base = '<g fill="#ffffff"><ellipse cx="66" cy="216" rx="34" ry="15"/><ellipse cx="110" cy="224" rx="42" ry="17"/><ellipse cx="154" cy="216" rx="34" ry="15"/></g>'
+         + '<ellipse cx="110" cy="222" rx="52" ry="10" fill="#f3e3bd" opacity="0.8"/>';
+  }else{
+    base = '<ellipse cx="110" cy="220" rx="58" ry="14" fill="#c9a86a"/><ellipse cx="110" cy="216" rx="48" ry="11" fill="#e0c896"/>';
+  }
+  let sword = '';
+  if(idx>=4){
+    sword = '<g class="avatar-orbit"><g transform="translate(110 128)"><g transform="translate(84 -30) rotate(40)">'
+      + '<path d="M0 -26 L5 8 L0 14 L-5 8Z" fill="#dfe9ee" stroke="#5f707c"/>'
+      + '<rect x="-7" y="14" width="14" height="4" rx="2" fill="#d9a441"/>'
+      + '<rect x="-2" y="18" width="4" height="10" rx="2" fill="#7a1f1f"/></g></g></g>';
+  }
+  let core = '';
+  if(idx>=2){
+    core = '<circle cx="110" cy="168" r="11" fill="#ffe9b8" stroke="#d9a441" stroke-width="2"/>'
+         + '<circle class="avatar-aura" cx="110" cy="168" r="17" fill="none" stroke="'+col.glow+'" stroke-width="2" stroke-dasharray="5 6"/>';
+  }
+  let storm = '';
+  if(r.gateRealm>0){
+    storm = '<g><ellipse cx="78" cy="24" rx="34" ry="16" fill="#3a3f4a"/><ellipse cx="112" cy="16" rx="38" ry="18" fill="#2b2f38"/><ellipse cx="146" cy="24" rx="32" ry="15" fill="#3a3f4a"/>'
+      + '<polygon class="avatar-bolt" points="112,34 100,58 110,58 102,80 124,52 113,52 122,34" fill="#ffd94a"/></g>';
+  }
+  const forehead = grade.en==='Heavenly Root'
+    ? '<circle cx="110" cy="66" r="4" fill="#ffd94a" stroke="#b8860b"/>' : '';
+  return '<svg viewBox="0 0 220 240" width="200" height="218" role="img" aria-label="Your cultivator avatar">'
+    + '<defs><linearGradient id="robeGrad" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="'+col.robe+'"/><stop offset="1" stop-color="'+nextCol.robe+'"/></linearGradient></defs>'
+    + fx + base
+    + '<g class="avatar-fig">'
+    + animalAccessory(S.animal)
+    + '<path d="M110 108 C78 108 62 138 56 196 Q110 214 164 196 C158 138 142 108 110 108Z" fill="'+robeFill+'"/>'
+    + '<path d="M92 112 L110 150 L128 112 L120 108 L110 132 L100 108Z" fill="#fff8ec"/>'
+    + '<rect x="72" y="158" width="76" height="10" rx="5" fill="'+col.dark+'"/>'
+    + '<ellipse cx="76" cy="196" rx="30" ry="13" fill="'+col.dark+'" transform="rotate(-8 76 196)"/>'
+    + '<ellipse cx="144" cy="196" rx="30" ry="13" fill="'+col.dark+'" transform="rotate(8 144 196)"/>'
+    + '<path d="M70 132 Q58 162 84 176 L96 164 Q78 152 82 128Z" fill="'+robeFill+'"/>'
+    + '<path d="M150 132 Q162 162 136 176 L124 164 Q142 152 138 128Z" fill="'+robeFill+'"/>'
+    + '<circle cx="98" cy="172" r="9" fill="#ffd9b3"/><circle cx="122" cy="172" r="9" fill="#ffd9b3"/>'
+    + core
+    + '<circle cx="110" cy="80" r="34" fill="#ffd9b3"/>'
+    + '<path d="M76 78 Q74 44 110 44 Q146 44 144 78 Q132 58 110 58 Q88 58 76 78Z" fill="#4a3220"/>'
+    + '<circle cx="110" cy="42" r="11" fill="#4a3220"/>'
+    + '<line x1="96" y1="36" x2="126" y2="46" stroke="#d9a441" stroke-width="4" stroke-linecap="round"/>'
+    + forehead
+    + '<path d="M90 82 Q96 87 102 82 M118 82 Q124 87 130 82" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + '<path d="M102 96 Q110 102 118 96" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="86" cy="92" r="6" fill="#f2b8c6" opacity="0.75"/><circle cx="134" cy="92" r="6" fill="#f2b8c6" opacity="0.75"/>'
+    + '<circle cx="110" cy="122" r="7" fill="#2e7d4f" stroke="#d9a441" stroke-width="2"/>'
+    + '</g>' + sword + storm + '</svg>';
+}
+let avatarSig = '';
+function renderAvatar(r){
+  if(!S || !el('avatar-wrap')) return;
+  const sig = [S.element,S.gradeEn,S.animal,r.realmIdx,r.gateRealm>0].join('|');
+  if(sig !== avatarSig){
+    avatarSig = sig;
+    el('avatar-wrap').innerHTML = avatarSvg(r);
+  }
+  el('avatar-cap').textContent = 'Your cultivator · '+S.element+' '+S.animal+' · '
+    + r.realm.en+' '+r.realm.zh;
+}
+function tapAvatar(){
+  if(!S) return;
+  const q = AVATAR_QUOTES[Math.floor(Math.random()*AVATAR_QUOTES.length)];
+  el('avatar-bubble').textContent = '💬 “'+q+'”';
+  avatarBurst();
+}
+function avatarBurst(){
+  const b = el('avatar-btn'); if(!b) return;
+  b.classList.remove('burst'); void b.offsetWidth; b.classList.add('burst');
+}
+
 if(typeof document!=='undefined' && el('cult-root')){
   el('breath-zone').style.left='40%'; el('breath-zone').style.width='20%';
   el('trib-zone').style.left='42%'; el('trib-zone').style.width='16%';
   const saved = load();
   if(saved && saved.birthISO){
-    S = saved; ensurePlayerId(); ensureDaily();
+    S = saved; migrateSave(); ensurePlayerId();
+    const awayMs = Date.now() - (S.lastSeen||Date.now());
+    ensureDaily();
     el('bd').value = S.birthISO; el('nickname').value = S.nickname;
-    el('game').style.display='block'; render();
+    el('game').style.display='block';
+    const report = offlineReport(awayMs) + processPendingLogin();
+    render();
+    if(report) el('return-out').innerHTML = report;
   }
+  setInterval(()=>{ if(S) save(); }, 60000);
+  window.addEventListener('pagehide', ()=>{ if(S) save(); });
   requestAnimationFrame(animateBars);
 }
 </script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="cultivation.html">⚔️ Cultivation Game</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization. Readings are original, AI-assisted cultural content — not from a temple oracle or a human fortune-teller.</p></footer></body></html>
