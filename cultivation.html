@@ -7,11 +7,11 @@
 .realm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .realm-cell{border:1px solid #e8d5ae;border-radius:12px;padding:10px 12px;background:#fff;font-size:15px}
 .realm-cell.current{border-color:#7a1f1f;background:#fdf0d2;box-shadow:0 2px 10px #0002;font-weight:bold}
-.realm-cell.done{opacity:.75;background:#f7ead0}
-.realm-cell.locked{opacity:.55}
+.realm-cell.done{background:#f7ead0;color:#4a3f33}
+.realm-cell.locked{background:#f1e7d3;color:#4a3f33;border-style:dashed}
 .artifact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .artifact{border:1px solid #e8d5ae;border-radius:12px;padding:12px;background:#fff;text-align:center}
-.artifact.locked{opacity:.45;filter:grayscale(1)}
+.artifact.locked{background:#f7ead0;color:#4a3f33;filter:grayscale(.6)}
 .artifact .icon{font-size:34px}
 .trib-track{position:relative;height:34px;background:linear-gradient(90deg,#5a2333,#2b1a2e);border-radius:10px;margin:14px 0;overflow:hidden}
 .trib-zone{position:absolute;top:0;bottom:0;background:#d9a441aa;border-left:2px solid #ffe9b8;border-right:2px solid #ffe9b8}
@@ -19,7 +19,7 @@
 table.board td.me{background:#fdf0d2;font-weight:bold}
 .stat-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 </style></head><body>
-<header><div class="logo">🏮 Fortune Lantern</div><nav><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="tarot.html">Tarot</a><a href="cultivation.html">Cultivation Game</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
+<header><div class="logo">🏮 Fortune Lantern</div><nav><a class="nav-game" href="cultivation.html">⚔️ Cultivation Game</a><a href="index.html">Home</a><a href="daily.html">Daily Fortune</a><a href="2027.html">2027 Zodiac</a><a href="calculator.html">Find My Sign</a><a href="compatibility.html">Compatibility</a><a href="east-meets-west.html">East × West</a><a href="fortune-sticks.html">Fortune Sticks</a><a href="tarot.html">Tarot</a><a href="what-is-chinese-zodiac.html">Learn</a><a href="reports.html">Reports</a></nav></header>
 <main id="cult-root">
 <section class="hero"><h1>⚔️ Cultivation: Path of the Spirit Root</h1>
 <p>In xianxia stories, cultivators train for centuries to ascend from the mortal world to the immortal realm. Here, your birth date reveals your Chinese zodiac animal and your Five-Element <strong>spirit root</strong> (靈根) — then you cultivate a little every day, draw fortune sticks for insight, collect artifacts, and face heavenly tribulations at every breakthrough.</p>
@@ -503,4 +503,4 @@ if(typeof document!=='undefined' && el('cult-root')){
   }
   requestAnimationFrame(animateBars);
 }
-</script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization. Readings are original, AI-assisted cultural content — not from a temple oracle or a human fortune-teller.</p></footer></body></html>
+</script></main><footer><p><strong>For entertainment and cultural interest only.</strong> Fortune Lantern does not guarantee outcomes and is not medical, financial, legal, or professional advice. Please make important decisions based on real-world information.</p><p><a href="cultivation.html">⚔️ Cultivation Game</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a></p><p>© 2026 Fortune Lantern. An independent site, not affiliated with any temple or religious organization. Readings are original, AI-assisted cultural content — not from a temple oracle or a human fortune-teller.</p></footer></body></html>
