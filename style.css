@@ -9,3 +9,4 @@ footer{background:#2b2118;color:#e8d5ae;padding:24px 5%;font-size:14px}
 .stick{font-size:90px;text-align:center;transition:transform .15s}.shake{animation:sh .5s infinite}
 @keyframes sh{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}100%{transform:rotate(-4deg)}}
 .big{font-size:34px;color:#7a1f1f}
+footer a{color:#ffe9b8}
